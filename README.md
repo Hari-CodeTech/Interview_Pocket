@@ -106,6 +106,28 @@ npm run dev
 
 ## 👥 Default Credentials
 - **Admin**: `admin@interviewpocket.com` / `admin123`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 - **Student**: `student@interviewpocket.com` / `student123`
 
 ---
