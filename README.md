@@ -27,7 +27,7 @@ InterviewPocket is designed with an executive **Premium Navy Blue + Royal Gold**
 ### 1. Multi-Subject Curriculum & 13-Section Canonical Notes
 - **Core Java Curriculum**:
   - **18 In-Depth Modules** covering **130 Topics** (520 Q&As).
-  - Internal JVM memory architecture (Heap, Metaspace, Stack), GC algorithms (G1, ZGC), classloaders, multithreading, synchronization locks, Collections Framework, and Java 8–21 Streams.
+  - Internal JVM memory architecture (Heap, Metaspace, Stack), GC algorithms (G1, ZGC), classloaders, multithreading, synchronization locks, Collections Framework, and Java 8–21 Streams. 
 - **Frontend Engineering Curriculum**:
   - **4 In-Depth Modules** covering **22 Topics** (88 Q&As):
     1. HTML5 Architecture, Semantic Tags & Forms
