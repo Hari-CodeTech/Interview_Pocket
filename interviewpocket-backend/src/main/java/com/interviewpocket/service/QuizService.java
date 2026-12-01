@@ -113,12 +113,36 @@ public class QuizService {
         for (QuizQuestion q : candidates) {
             uniqueMap.put(q.getId(), q);
         }
+
+        // If fewer questions than requested limit, supplement with more questions from same subject
+        if (uniqueMap.size() < limit && normSubject != null) {
+            List<QuizQuestion> subjectPool = quizQuestionRepository.findByDynamicFilters(
+                    null, normSubject, null, null, null, null
+            );
+            Collections.shuffle(subjectPool, random);
+            for (QuizQuestion q : subjectPool) {
+                if (!uniqueMap.containsKey(q.getId())) {
+                    uniqueMap.put(q.getId(), q);
+                    if (uniqueMap.size() >= limit) break;
+                }
+            }
+        }
+
+        // If still fewer, supplement from general database pool
+        if (uniqueMap.size() < limit) {
+            List<QuizQuestion> allPool = quizQuestionRepository.findAll();
+            Collections.shuffle(allPool, random);
+            for (QuizQuestion q : allPool) {
+                if (!uniqueMap.containsKey(q.getId())) {
+                    uniqueMap.put(q.getId(), q);
+                    if (uniqueMap.size() >= limit) break;
+                }
+            }
+        }
+
         List<QuizQuestion> distinctList = new ArrayList<>(uniqueMap.values());
 
-        // Randomize questions for fresh attempt
-        Collections.shuffle(distinctList, random);
-
-        // Take up to requested limit (if fewer exist, take all without duplicates)
+        // Take up to requested limit
         int takeCount = Math.min(limit, distinctList.size());
         List<QuizQuestion> selectedQuestions = distinctList.subList(0, takeCount);
 

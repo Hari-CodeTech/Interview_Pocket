@@ -2,6 +2,7 @@ package com.interviewpocket.controller;
 
 import com.interviewpocket.dto.AuthRequest;
 import com.interviewpocket.dto.AuthResponse;
+import com.interviewpocket.dto.GoogleAuthRequest;
 import com.interviewpocket.dto.RegisterRequest;
 import com.interviewpocket.dto.UserDto;
 import com.interviewpocket.service.AuthService;
@@ -40,6 +41,23 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("message", "Registration failed: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * POST /api/auth/google
+     * Sign in or Sign up with Google OAuth.
+     */
+    @PostMapping("/google")
+    public ResponseEntity<?> googleAuth(@RequestBody GoogleAuthRequest googleRequest) {
+        try {
+            Object response = authService.googleAuth(googleRequest);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Google Authentication failed: " + e.getMessage()));
         }
     }
 

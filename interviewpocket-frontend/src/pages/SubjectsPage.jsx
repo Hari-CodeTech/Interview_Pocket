@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getSubjectsApi } from '../services/subjectService';
 import {
-  FiBookOpen,
-  FiSearch,
-  FiArrowRight,
-  FiLayers,
-  FiCheckCircle,
-  FiClock
-} from 'react-icons/fi';
-import { FaJava, FaHtml5, FaReact, FaDatabase, FaBrain } from 'react-icons/fa';
-import { SiSpringboot } from 'react-icons/si';
+  BookOpen,
+  Search,
+  ArrowRight,
+  Layers,
+  Sparkles,
+  CheckCircle2,
+  Clock
+} from 'lucide-react';
+import { FaJava, FaHtml5, FaReact } from 'react-icons/fa';
+import { SiSpringboot, SiMysql, SiLeetcode, SiJavascript } from 'react-icons/si';
 
 export default function SubjectsPage() {
   const [subjects, setSubjects] = useState([]);
@@ -21,74 +22,78 @@ export default function SubjectsPage() {
     switch (slug) {
       case 'core-java':
         return {
-          icon: <FaJava size={28} />,
-          color: '#f89820',
-          bg: 'rgba(248, 152, 32, 0.12)',
+          icon: <FaJava size={28} color="#E76F00" />,
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
           topicsText: '130 Topics • 18 Modules',
           category: 'Backend',
           isReady: true,
-          statusText: 'Active Curriculum'
+          buttonText: 'Explore 18 Modules'
         };
       case 'frontend':
         return {
-          icon: <FaHtml5 size={28} />,
-          color: '#e34f26',
-          bg: 'rgba(227, 79, 38, 0.12)',
+          icon: (
+            <div className="d-flex align-items-center gap-1">
+              <FaHtml5 size={24} color="#E34F26" />
+              <SiJavascript size={20} color="#F7DF1E" />
+            </div>
+          ),
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
           topicsText: '22 Topics • 4 Modules',
           category: 'Web',
           isReady: true,
-          statusText: 'Active Curriculum',
           buttonText: 'Explore 22 Topics'
         };
       case 'react':
         return {
-          icon: <FaReact size={28} />,
-          color: '#61dafb',
-          bg: 'rgba(97, 218, 251, 0.12)',
+          icon: <FaReact size={28} color="#61DAFB" />,
+          color: '#1D3557',
+          badgeText: 'Coming Soon',
           topicsText: 'In Development',
           category: 'Web',
           isReady: false,
-          statusText: 'Coming Soon'
+          buttonText: 'Coming Soon'
         };
       case 'advanced-java':
         return {
-          icon: <SiSpringboot size={28} />,
-          color: '#6db33f',
-          bg: 'rgba(109, 179, 63, 0.12)',
+          icon: <SiSpringboot size={28} color="#6DB33F" />,
+          color: '#1D3557',
+          badgeText: 'Coming Soon',
           topicsText: 'In Development',
           category: 'Backend',
           isReady: false,
-          statusText: 'Coming Soon'
+          buttonText: 'Coming Soon'
         };
       case 'mysql':
         return {
-          icon: <FaDatabase size={28} />,
-          color: '#00758f',
-          bg: 'rgba(0, 117, 143, 0.12)',
+          icon: <SiMysql size={32} color="#00758F" />,
+          color: '#1D3557',
+          badgeText: 'Coming Soon',
           topicsText: 'In Development',
           category: 'Database',
           isReady: false,
-          statusText: 'Coming Soon'
+          buttonText: 'Coming Soon'
         };
       case 'problem-solving':
         return {
-          icon: <FaBrain size={28} />,
-          color: '#8b5cf6',
-          bg: 'rgba(139, 92, 246, 0.12)',
+          icon: <SiLeetcode size={28} color="#FFA116" />,
+          color: '#1D3557',
+          badgeText: 'Coming Soon',
           topicsText: 'In Development',
           category: 'Algorithms',
           isReady: false,
-          statusText: 'Coming Soon'
+          buttonText: 'Coming Soon'
         };
       default:
         return {
-          icon: <FiLayers size={28} />,
-          color: '#0062ff',
-          bg: 'rgba(0, 98, 255, 0.12)',
+          icon: <Layers size={28} />,
+          color: '#14213D',
+          badgeText: 'Coming Soon',
           topicsText: 'In Development',
           category: 'General',
           isReady: false,
-          statusText: 'Coming Soon'
+          buttonText: 'Coming Soon'
         };
     }
   };
@@ -119,13 +124,13 @@ export default function SubjectsPage() {
   return (
     <div className="container py-4 py-lg-5" style={{ maxWidth: '1100px' }}>
       {/* Header */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom" style={{ borderColor: 'var(--border-color)' }}>
         <div>
-          <div className="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-1 rounded-pill small fw-semibold">
-            Technical Knowledge Bank
+          <div className="badge-gold mb-2">
+            <Sparkles size={12} /> Technical Knowledge Bank
           </div>
-          <h1 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-            Subject Categories
+          <h1 className="fw-bold mb-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            Subject Curriculums
           </h1>
           <p className="text-secondary small mb-0">
             Choose a subject to revise core concepts, comprehensive notes, and curated interview questions.
@@ -134,7 +139,7 @@ export default function SubjectsPage() {
 
         <div className="input-group" style={{ maxWidth: '320px' }}>
           <span className="input-group-text bg-transparent border-end-0 text-muted" style={{ borderColor: 'var(--border-color)' }}>
-            <FiSearch size={15} />
+            <Search size={15} />
           </span>
           <input
             type="text"
@@ -143,6 +148,7 @@ export default function SubjectsPage() {
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
               color: 'var(--text-primary)',
+              borderRadius: '0 12px 12px 0',
               fontSize: '0.88rem'
             }}
             placeholder="Search subjects..."
@@ -155,7 +161,7 @@ export default function SubjectsPage() {
       {/* Grid */}
       {loading ? (
         <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
+          <div className="spinner-border" style={{ color: '#14213D' }} role="status">
             <span className="visually-hidden">Loading subjects...</span>
           </div>
         </div>
@@ -166,26 +172,37 @@ export default function SubjectsPage() {
             return (
               <div key={sub.id} className="col-md-6 col-lg-4">
                 <div
-                  className="p-4 rounded-4 border shadow-sm h-100 d-flex flex-column justify-content-between"
-                  style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}
+                  className="p-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-color)',
+                    borderRadius: '12px'
+                  }}
                 >
                   <div>
                     <div className="d-flex justify-content-between align-items-center mb-3">
                       <div
-                        className="rounded-3 p-3 d-flex align-items-center justify-content-center"
-                        style={{ backgroundColor: meta.bg, color: meta.color }}
+                        className="d-flex align-items-center justify-content-center shadow-sm"
+                        style={{
+                          width: '50px',
+                          height: '50px',
+                          borderRadius: '12px',
+                          backgroundColor: '#14213D',
+                          color: '#D4A017',
+                          border: '1px solid rgba(212, 160, 23, 0.35)'
+                        }}
                       >
                         {meta.icon}
                       </div>
-                      <span className={`badge rounded-pill small ${meta.isReady ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25' : 'bg-secondary bg-opacity-10 text-secondary border'}`}>
-                        {meta.statusText}
+                      <span className={meta.isReady ? 'badge-gold' : 'badge-navy'}>
+                        {meta.badgeText}
                       </span>
                     </div>
 
-                    <h4 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>
+                    <h4 className="fw-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>
                       {sub.name}
                     </h4>
-                    <div className="small text-muted mb-2 fw-medium" style={{ fontSize: '0.78rem' }}>
+                    <div className="small fw-semibold mb-2" style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
                       {meta.topicsText}
                     </div>
                     <p className="text-secondary small mb-3" style={{ lineHeight: 1.6, minHeight: '48px' }}>
@@ -196,19 +213,19 @@ export default function SubjectsPage() {
                   {meta.isReady ? (
                     <Link
                       to={`/subjects/${sub.slug}`}
-                      className="btn btn-sm w-100 py-2 rounded-3 text-white fw-semibold d-flex align-items-center justify-content-center gap-2 mt-2"
-                      style={{ backgroundColor: meta.color }}
+                      className="btn-navy w-100 py-2.5 mt-2 text-center"
+                      style={{ fontSize: '0.9rem' }}
                     >
-                      <span>{meta.buttonText || (sub.slug === 'core-java' ? 'Explore 18 Modules' : 'Explore Topics')}</span>
-                      <FiArrowRight size={14} />
+                      <span>{meta.buttonText}</span>
+                      <ArrowRight size={15} />
                     </Link>
                   ) : (
                     <button
                       disabled
-                      className="btn btn-sm w-100 py-2 rounded-3 btn-outline-secondary d-flex align-items-center justify-content-center gap-2 mt-2 opacity-50"
-                      style={{ cursor: 'not-allowed' }}
+                      className="btn btn-sm w-100 py-2.5 btn-outline-secondary d-flex align-items-center justify-content-center gap-2 mt-2 opacity-50"
+                      style={{ cursor: 'not-allowed', borderRadius: '12px' }}
                     >
-                      <span>In Development</span>
+                      <span>Coming Soon</span>
                     </button>
                   )}
                 </div>

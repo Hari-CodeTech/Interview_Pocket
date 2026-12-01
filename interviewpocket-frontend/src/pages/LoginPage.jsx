@@ -1,7 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiEye, FiEyeOff, FiAlertCircle, FiCheckCircle } from 'react-icons/fi';
+import GooglePasswordModal from '../components/common/GooglePasswordModal';
+import {
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
+  Lock,
+  Mail,
+  ArrowRight,
+  Sparkles
+} from 'lucide-react';
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24">
@@ -24,58 +34,133 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const LogoBadge = () => (
+const AppLogo = () => (
   <div
-    className="d-flex align-items-center justify-content-center shadow-sm"
+    className="d-flex align-items-center justify-content-center shadow-md mb-3"
     style={{
       width: '64px',
       height: '64px',
-      borderRadius: '20px',
-      background: 'linear-gradient(145deg, #182232 0%, #0d131f 100%)',
-      border: '1px solid rgba(255, 255, 255, 0.08)'
+      borderRadius: '16px',
+      backgroundColor: '#0F172A',
+      border: '1.5px solid rgba(11, 99, 229, 0.4)',
+      boxShadow: '0 8px 24px rgba(11, 99, 229, 0.25)'
     }}
   >
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 3L1 9L12 15L21 10.09V17H23V9L12 3Z"
-        fill="url(#gradCap)"
-      />
-      <path
-        d="M5 13.18V17.18C5 19.39 8.13 21.18 12 21.18C15.87 21.18 19 19.39 19 17.18V13.18L12 17L5 13.18Z"
-        fill="url(#gradCap)"
-      />
-      <defs>
-        <linearGradient id="gradCap" x1="1" y1="3" x2="23" y2="21" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#38bdf8" />
-          <stop offset="1" stopColor="#0284c7" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <span style={{ fontSize: '28px' }}>🎓</span>
   </div>
 );
 
 export default function LoginPage() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, loginWithGoogle, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Form Fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState(location.state?.message || '');
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [showGoogleNotice, setShowGoogleNotice] = useState(false);
 
-  // If already authenticated, redirect to dashboard or intended route
+  // Google Authentication State
+  const [isAuthenticatingGoogle, setIsAuthenticatingGoogle] = useState(false);
+  const [googleProfile, setGoogleProfile] = useState(null);
+  const [showGooglePasswordModal, setShowGooglePasswordModal] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState('');
+
   const from = location.state?.from?.pathname || '/dashboard';
-  React.useEffect(() => {
+  useEffect(() => {
     if (isAuthenticated) {
       navigate(from, { replace: true });
     }
   }, [isAuthenticated, navigate, from]);
+
+  // Listen for Google Auth Popup postMessage
+  useEffect(() => {
+    const handleMessage = async (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === 'GOOGLE_AUTH_SUCCESS') {
+        const profile = event.data.payload;
+        setGoogleProfile(profile);
+        setErrorMessage('');
+        setGoogleError('');
+
+        try {
+          setGoogleLoading(true);
+          const result = await loginWithGoogle({
+            email: profile.email,
+            name: profile.name,
+            googleId: profile.googleId
+          });
+
+          // Check if this new user needs to set a password (Image 4)
+          if (result?.isNewUser) {
+            setIsAuthenticatingGoogle(false);
+            setShowGooglePasswordModal(true);
+          } else {
+            setIsAuthenticatingGoogle(false);
+            navigate(from, { replace: true });
+          }
+        } catch (err) {
+          setIsAuthenticatingGoogle(false);
+          setErrorMessage(err.response?.data?.message || err.message || 'Google Authentication failed.');
+        } finally {
+          setGoogleLoading(false);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [loginWithGoogle, from, navigate]);
+
+  const handleStartGoogleAuth = () => {
+    setErrorMessage('');
+    setIsAuthenticatingGoogle(true);
+
+    const width = 480;
+    const height = 580;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const popup = window.open(
+      '/google-auth-popup',
+      'GoogleSignIn',
+      `width=${width},height=${height},top=${top},left=${left},menubar=no,toolbar=no,status=no`
+    );
+
+    // Watch for popup closed without selecting
+    const checkClosed = setInterval(() => {
+      if (!popup || popup.closed) {
+        clearInterval(checkClosed);
+        setTimeout(() => setIsAuthenticatingGoogle(false), 500);
+      }
+    }, 500);
+  };
+
+  const handleCompleteGooglePassword = async (newPassword) => {
+    if (!googleProfile) return;
+    setGoogleError('');
+    try {
+      setGoogleLoading(true);
+      await loginWithGoogle({
+        email: googleProfile.email,
+        name: googleProfile.name,
+        googleId: googleProfile.googleId,
+        password: newPassword
+      });
+
+      setShowGooglePasswordModal(false);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setGoogleError(err.response?.data?.message || err.message || 'Failed to complete registration.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -96,11 +181,11 @@ export default function LoginPage() {
       await login({
         email: email.trim(),
         password,
-        rememberMe
+        rememberMe: true
       });
       navigate(from, { replace: true });
     } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password. Please try again.';
+      const msg = err.response?.data?.message || 'Invalid email or password. Please verify your credentials.';
       setErrorMessage(msg);
     } finally {
       setLoading(false);
@@ -111,49 +196,99 @@ export default function LoginPage() {
     setEmail(demoEmail);
     setPassword(demoPass);
     setErrorMessage('');
+    setInfoMessage(`Pre-filled demo credentials for ${demoEmail}. Click "Sign In" to continue.`);
   };
 
   return (
     <div
       className="d-flex align-items-center justify-content-center py-5 px-3 min-vh-100"
-      style={{ backgroundColor: '#F3F5F9' }}
+      style={{ backgroundColor: 'var(--bg-main)' }}
     >
       <div
         className="w-100 shadow-sm"
         style={{
-          maxWidth: '560px',
-          backgroundColor: '#ffffff',
-          borderRadius: '35px',
-          padding: '42px 40px',
-          boxShadow: '0 20px 45px rgba(0, 0, 0, 0.06)'
+          maxWidth: '460px',
+          backgroundColor: '#FFFFFF',
+          borderRadius: '16px',
+          border: '1px solid #E2E8F0',
+          padding: '40px 34px',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05)'
         }}
       >
-        {/* Top Logo Badge */}
-        <div className="d-flex justify-content-center mb-3">
-          <LogoBadge />
-        </div>
-
-        {/* Heading & Subtitle */}
+        {/* Top Logo & Title (Image 1) */}
         <div className="text-center mb-4">
-          <h2 className="fw-bold mb-1 text-dark" style={{ fontSize: '1.75rem', letterSpacing: '-0.02em' }}>
+          <div className="d-flex justify-content-center">
+            <AppLogo />
+          </div>
+          <h2 className="fw-bold mb-1" style={{ color: '#0F172A', fontSize: '1.65rem', letterSpacing: '-0.02em' }}>
             Login
           </h2>
-          <p className="text-secondary small mb-0">Sign in to your account</p>
+          <p className="text-muted small mb-0">Sign in to your account</p>
         </div>
 
-        {/* Info Message */}
-        {infoMessage && (
-          <div className="alert alert-success d-flex align-items-center gap-2 py-2 px-3 rounded-3 small mb-3 border-0">
-            <FiCheckCircle className="flex-shrink-0 text-success" size={16} />
-            <span>{infoMessage}</span>
+        {/* Quick Demo Access Strip */}
+        <div
+          className="p-2.5 mb-3 border d-flex align-items-center justify-content-between flex-wrap gap-2"
+          style={{
+            backgroundColor: '#F8FAFC',
+            borderColor: '#E2E8F0',
+            borderRadius: '10px'
+          }}
+        >
+          <div className="d-flex align-items-center gap-1.5">
+            <Sparkles size={15} color="#D4A017" />
+            <span className="small fw-semibold" style={{ color: '#334155', fontSize: '0.78rem' }}>
+              Quick Demo:
+            </span>
+          </div>
+          <div className="d-flex gap-1.5">
+            <button
+              type="button"
+              className="btn btn-sm py-0.5 px-2 text-dark fw-bold border-0"
+              style={{ backgroundColor: '#E2E8F0', fontSize: '0.75rem', borderRadius: '6px' }}
+              onClick={() => handleAutofill('dev@interviewpocket.com', 'dev123')}
+            >
+              Developer
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm py-0.5 px-2 text-dark fw-bold border-0"
+              style={{ backgroundColor: '#E2E8F0', fontSize: '0.75rem', borderRadius: '6px' }}
+              onClick={() => handleAutofill('admin@interviewpocket.com', 'admin123')}
+            >
+              Admin
+            </button>
+          </div>
+        </div>
+
+        {/* Feedback Alerts */}
+        {errorMessage && (
+          <div
+            className="alert d-flex align-items-center gap-2 mb-3 py-2 px-3 small"
+            style={{
+              backgroundColor: 'rgba(220, 83, 83, 0.1)',
+              color: '#DC5353',
+              border: '1px solid rgba(220, 83, 83, 0.3)',
+              borderRadius: '8px'
+            }}
+          >
+            <AlertCircle size={16} className="flex-shrink-0" />
+            <div>{errorMessage}</div>
           </div>
         )}
 
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 rounded-3 small mb-3 border-0">
-            <FiAlertCircle className="flex-shrink-0 text-danger" size={16} />
-            <span>{errorMessage}</span>
+        {infoMessage && (
+          <div
+            className="alert d-flex align-items-center gap-2 mb-3 py-2 px-3 small"
+            style={{
+              backgroundColor: 'rgba(11, 99, 229, 0.1)',
+              color: '#0B63E5',
+              border: '1px solid rgba(11, 99, 229, 0.25)',
+              borderRadius: '8px'
+            }}
+          >
+            <CheckCircle2 size={16} className="flex-shrink-0" />
+            <div>{infoMessage}</div>
           </div>
         )}
 
@@ -161,88 +296,94 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} noValidate>
           {/* Email Address */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold text-dark mb-1">
-              Email Address <span className="text-danger">*</span>
+            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+              Email Address *
             </label>
-            <input
-              type="email"
-              className="form-control py-2 px-3"
-              style={{
-                borderRadius: '12px',
-                fontSize: '0.94rem',
-                borderColor: '#dee2e6',
-                height: '46px'
-              }}
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
+            <div className="input-group">
+              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+                <Mail size={16} />
+              </span>
+              <input
+                type="email"
+                className="form-control"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                style={{
+                  borderColor: '#CBD5E1',
+                  color: '#0F172A',
+                  padding: '10px 14px'
+                }}
+              />
+            </div>
           </div>
 
           {/* Password */}
           <div className="mb-2">
-            <label className="form-label small fw-semibold text-dark mb-1">
-              Password <span className="text-danger">*</span>
+            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+              Password *
             </label>
-            <div className="position-relative">
+            <div className="input-group">
+              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+                <Lock size={16} />
+              </span>
               <input
                 type={showPassword ? 'text' : 'password'}
-                className="form-control py-2 px-3 pe-5"
-                style={{
-                  borderRadius: '12px',
-                  fontSize: '0.94rem',
-                  borderColor: '#dee2e6',
-                  height: '46px'
-                }}
-                placeholder="••••••••"
+                className="form-control"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                autoComplete="current-password"
+                style={{
+                  borderColor: '#CBD5E1',
+                  color: '#0F172A',
+                  padding: '10px 14px'
+                }}
               />
               <button
                 type="button"
-                className="btn position-absolute top-50 end-0 translate-middle-y text-secondary border-0 pe-3"
-                style={{ background: 'transparent' }}
+                className="btn btn-outline-secondary"
                 onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  borderColor: '#CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  color: '#64748B'
+                }}
               >
-                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
 
-          {/* Forgot Password Link (aligned right) */}
-          <div className="d-flex justify-content-end mb-4">
+          {/* Forgot Password Link (Image 1) */}
+          <div className="text-end mb-4">
             <button
               type="button"
               className="btn btn-link p-0 text-decoration-none small fw-semibold"
-              style={{ color: '#0062ff', fontSize: '0.88rem' }}
+              style={{ color: '#0B63E5', fontSize: '0.82rem' }}
               onClick={() => setShowForgotModal(true)}
             >
               Forgot Password?
             </button>
           </div>
 
-          {/* Full-width blue Sign In button */}
+          {/* Sign In Button (Image 1 Vibrant Blue) */}
           <button
             type="submit"
             disabled={loading}
-            className="btn w-100 py-2 text-white fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2 mb-3"
+            className="btn w-100 py-2.5 text-white fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm mb-3"
             style={{
-              backgroundColor: '#0062ff',
+              backgroundColor: '#0B63E5',
+              border: 'none',
               borderRadius: '12px',
               fontSize: '0.98rem',
-              height: '48px',
-              transition: 'all 0.2s ease'
+              height: '46px'
             }}
           >
             {loading ? (
               <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
                 <span>Signing In...</span>
               </>
             ) : (
@@ -251,142 +392,139 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* OR Divider */}
+        {/* Divider OR (Image 1) */}
         <div className="d-flex align-items-center my-3">
-          <div className="flex-grow-1 border-top" style={{ borderColor: '#e2e8f0' }}></div>
-          <span className="px-3 text-secondary small fw-bold" style={{ fontSize: '0.78rem', letterSpacing: '0.05em' }}>
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
+          <span className="px-3 text-secondary small fw-bold" style={{ fontSize: '0.74rem' }}>
             OR
           </span>
-          <div className="flex-grow-1 border-top" style={{ borderColor: '#e2e8f0' }}></div>
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
         </div>
 
-        {/* Continue with Google button */}
-        <button
-          type="button"
-          onClick={() => setShowGoogleNotice(true)}
-          className="btn w-100 py-2 bg-white border d-flex align-items-center justify-content-center gap-2 mb-4 shadow-sm"
-          style={{
-            borderRadius: '50px',
-            borderColor: '#dee2e6',
-            color: '#1e293b',
-            fontSize: '0.94rem',
-            fontWeight: 600,
-            height: '46px',
-            transition: 'all 0.15s ease'
-          }}
-        >
-          <GoogleIcon />
-          <span>Continue with Google</span>
-        </button>
+        {/* Continue with Google Button (Image 1, 3, 4) */}
+        {isAuthenticatingGoogle ? (
+          /* Image 3: Authenticating state */
+          <div
+            className="w-100 py-2.5 d-flex align-items-center justify-content-center gap-2 mb-4 border"
+            style={{
+              borderRadius: '24px',
+              borderColor: '#CBD5E1',
+              backgroundColor: '#F8FAFC',
+              color: '#64748B',
+              fontSize: '0.9rem',
+              height: '46px'
+            }}
+          >
+            <span className="spinner-grow spinner-grow-sm text-primary" role="status" aria-hidden="true" />
+            <span className="fw-medium">Authenticating with Google...</span>
+          </div>
+        ) : googleProfile ? (
+          /* Image 4: Account active */
+          <button
+            type="button"
+            onClick={handleStartGoogleAuth}
+            className="btn w-100 py-2 d-flex align-items-center justify-content-between px-3 mb-4 border shadow-sm"
+            style={{
+              borderRadius: '24px',
+              borderColor: '#0B63E5',
+              backgroundColor: '#F0F7FF',
+              color: '#0F172A',
+              height: '48px'
+            }}
+          >
+            <div className="d-flex align-items-center gap-2 text-start overflow-hidden">
+              <div
+                className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold"
+                style={{ width: '32px', height: '32px', backgroundColor: '#0B63E5', fontSize: '0.9rem' }}
+              >
+                {(googleProfile.name || 'H')[0].toUpperCase()}
+              </div>
+              <div className="overflow-hidden">
+                <div className="fw-semibold text-truncate" style={{ fontSize: '0.84rem' }}>
+                  Continue as {googleProfile.name}
+                </div>
+                <div className="text-muted text-truncate" style={{ fontSize: '0.72rem' }}>
+                  {googleProfile.email}
+                </div>
+              </div>
+            </div>
+            <GoogleIcon />
+          </button>
+        ) : (
+          /* Image 1: Normal Pill Button */
+          <button
+            type="button"
+            onClick={handleStartGoogleAuth}
+            className="btn w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-4 shadow-sm transition-all"
+            style={{
+              borderRadius: '24px',
+              borderColor: '#CBD5E1',
+              backgroundColor: '#FFFFFF',
+              color: '#1E293B',
+              fontSize: '0.92rem',
+              fontWeight: 500,
+              height: '46px'
+            }}
+          >
+            <GoogleIcon />
+            <span>Continue with Google</span>
+          </button>
+        )}
 
-        {/* Bottom Link to Register */}
-        <div className="text-center mb-3">
+        {/* Bottom Link to Register (Image 1) */}
+        <div className="text-center pt-2 border-top" style={{ borderColor: '#E2E8F0' }}>
           <span className="text-secondary small">Don't have an account? </span>
           <Link
             to="/register"
-            className="text-decoration-none fw-semibold small"
-            style={{ color: '#0062ff' }}
+            className="text-decoration-none fw-bold small ms-1"
+            style={{ color: '#0B63E5' }}
           >
             Register
           </Link>
         </div>
-
-        {/* One-click demo credential pill */}
-        <div className="pt-3 border-top text-center">
-          <span className="text-muted small" style={{ fontSize: '0.75rem' }}>Demo Quick Login: </span>
-          <button
-            type="button"
-            className="btn btn-sm btn-link p-0 text-decoration-none fw-semibold ms-1"
-            style={{ fontSize: '0.75rem', color: '#0062ff' }}
-            onClick={() => handleAutofill('dev@interviewpocket.com', 'dev123')}
-          >
-            Alex Mercer (Developer)
-          </button>
-          <span className="text-muted mx-1">•</span>
-          <button
-            type="button"
-            className="btn btn-sm btn-link p-0 text-decoration-none fw-semibold"
-            style={{ fontSize: '0.75rem', color: '#64748b' }}
-            onClick={() => handleAutofill('admin@interviewpocket.com', 'admin123')}
-          >
-            Admin
-          </button>
-        </div>
       </div>
-
-      {/* Google Notice Modal */}
-      {showGoogleNotice && (
-        <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }} tabIndex="-1">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '24px' }}>
-              <div className="modal-header border-0 pb-0">
-                <h5 className="modal-title fw-bold text-dark d-flex align-items-center gap-2">
-                  <GoogleIcon /> Google Authentication
-                </h5>
-                <button type="button" className="btn-close" onClick={() => setShowGoogleNotice(false)}></button>
-              </div>
-              <div className="modal-body text-secondary small py-3">
-                <p>
-                  Google OAuth 2.0 single sign-on can be activated by providing the <code>GOOGLE_CLIENT_ID</code> in <code>application.properties</code>.
-                </p>
-                <p className="mb-0">
-                  For immediate access, please sign in with your email or use the one-click demo credentials below the card.
-                </p>
-              </div>
-              <div className="modal-footer border-0 pt-0">
-                <button
-                  type="button"
-                  className="btn btn-primary px-4 rounded-3"
-                  style={{ backgroundColor: '#0062ff' }}
-                  onClick={() => setShowGoogleNotice(false)}
-                >
-                  Understood
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div
-          className="modal show d-block"
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }}
-          tabIndex="-1"
-        >
+        <div className="modal show d-block" style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', zIndex: 1060 }} tabIndex="-1">
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '24px' }}>
+            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '16px' }}>
               <div className="modal-header border-0 pb-0">
-                <h5 className="modal-title fw-bold text-dark">Password Recovery</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setShowForgotModal(false)}
-                ></button>
+                <h5 className="modal-title fw-bold" style={{ color: '#0F172A' }}>Password Assistance</h5>
+                <button type="button" className="btn-close" onClick={() => setShowForgotModal(false)} />
               </div>
               <div className="modal-body text-secondary small py-3">
                 <p>
-                  To reset your password, contact your InterviewPocket workspace administrator or use your registered email address.
+                  To test your account, you can use our pre-configured demo credentials or sign in with Google:
                 </p>
-                <div className="p-2 rounded bg-light border text-muted">
-                  Default developer credentials: <code>dev@interviewpocket.com</code> / <code>dev123</code>
+                <div className="p-3 border text-secondary" style={{ borderRadius: '10px', backgroundColor: '#F8FAFC' }}>
+                  <div><strong>Developer:</strong> <code>dev@interviewpocket.com</code> (Pass: <code>dev123</code>)</div>
+                  <div className="mt-1"><strong>Admin:</strong> <code>admin@interviewpocket.com</code> (Pass: <code>admin123</code>)</div>
                 </div>
               </div>
               <div className="modal-footer border-0 pt-0">
                 <button
                   type="button"
-                  className="btn btn-sm btn-primary px-3 rounded-3"
-                  style={{ backgroundColor: '#0062ff' }}
+                  className="btn btn-navy px-4"
+                  style={{ borderRadius: '8px' }}
                   onClick={() => setShowForgotModal(false)}
                 >
-                  Understood
+                  Close
                 </button>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* Image 4: Set Your Account Password Modal */}
+      <GooglePasswordModal
+        isOpen={showGooglePasswordModal}
+        googleProfile={googleProfile}
+        onSubmitPassword={handleCompleteGooglePassword}
+        loading={googleLoading}
+        errorMessage={googleError}
+      />
     </div>
   );
 }

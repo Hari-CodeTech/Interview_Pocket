@@ -10,27 +10,33 @@ import {
 } from '../../services/subjectService';
 import BulletPointsRenderer from '../common/BulletPointsRenderer';
 import api from '../../services/api';
+import ConnectGeminiModal from './ConnectGeminiModal';
+import { getStoredGeminiKey, generateGeminiQuiz } from '../../services/geminiQuizService';
 import {
-  FiArrowLeft,
-  FiArrowRight,
-  FiAward,
-  FiCheckCircle,
-  FiXCircle,
-  FiHelpCircle,
-  FiClock,
-  FiRotateCcw,
-  FiBarChart2,
-  FiLayers,
-  FiAlertCircle,
-  FiZap,
-  FiCheck,
-  FiX,
-  FiPlus,
-  FiEye,
-  FiChevronLeft,
-  FiChevronRight
-} from 'react-icons/fi';
-import { FaJava } from 'react-icons/fa';
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  XCircle,
+  HelpCircle,
+  Clock,
+  RotateCcw,
+  BarChart2,
+  Layers,
+  AlertCircle,
+  Zap,
+  Check,
+  X,
+  Plus,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Key,
+  Sparkles,
+  Database,
+  Cpu,
+  Settings
+} from 'lucide-react';
 
 export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
   const { user } = useAuth();
@@ -46,6 +52,11 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
   const [session, setSession] = useState(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [sessionError, setSessionError] = useState(null);
+  const [quizSource, setQuizSource] = useState('BACKEND_DB'); // 'AI_GEMINI' | 'BACKEND_DB'
+  const [showGeminiModal, setShowGeminiModal] = useState(false);
+  const [hasGeminiKey, setHasGeminiKey] = useState(() => Boolean(getStoredGeminiKey()));
+  const [fallbackNotice, setFallbackNotice] = useState(null);
+  const [generatingAi, setGeneratingAi] = useState(false);
 
   // Active quiz gameplay state
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -87,11 +98,12 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
     ]
   });
 
-  // Load a brand new randomized quiz session
-  const startNewQuiz = async () => {
+  // Load a brand new randomized quiz session (AI Gemini or Backend 10-15 DB)
+  const startNewQuiz = async (preferredSource = null) => {
     try {
       setLoadingSession(true);
       setSessionError(null);
+      setFallbackNotice(null);
       setIsSubmitted(false);
       setAttemptResult(null);
       setSelectedAnswers({});
@@ -99,24 +111,56 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       setCurrentIndex(0);
       setSecondsElapsed(0);
 
+      const storedKey = getStoredGeminiKey();
+      setHasGeminiKey(Boolean(storedKey));
+
+      const shouldUseAi = preferredSource === 'AI_GEMINI' || (!preferredSource && Boolean(storedKey));
+
+      // Attempt AI generation if key is present and not explicitly asking for DB
+      if (shouldUseAi && storedKey) {
+        try {
+          setGeneratingAi(true);
+          const aiSession = await generateGeminiQuiz({
+            topicTitle: topic.title,
+            subjectTitle: subject?.name || 'Software Engineering',
+            count: 10
+          });
+          setSession(aiSession);
+          setQuizSource('AI_GEMINI');
+          setTimerActive(true);
+          setLoadingSession(false);
+          setGeneratingAi(false);
+          return;
+        } catch (geminiErr) {
+          console.warn('Gemini AI generation failed, falling back to database questions:', geminiErr);
+          setFallbackNotice(
+            `Google Gemini: ${geminiErr.message || 'Service unreachable'}. Seamlessly loaded 10-15 verified questions from database.`
+          );
+        } finally {
+          setGeneratingAi(false);
+        }
+      }
+
+      // Backend Database Mode (10-15 verified questions)
       let sessionData = await generateQuizSessionApi({
         topicSlug: topic.slug,
         subjectSlug: subjectSlug,
-        limit: 5
+        limit: 12
       });
 
       // If no questions specific to this topic, fallback to subject-level pool
       if (!sessionData || !sessionData.questions || sessionData.questions.length === 0) {
         sessionData = await generateQuizSessionApi({
           subjectSlug: subjectSlug,
-          limit: 5
+          limit: 12
         });
       }
 
       if (!sessionData || !sessionData.questions || sessionData.questions.length === 0) {
-        setSessionError('No quiz questions currently available. Please check backend connection.');
+        setSessionError('No quiz questions currently available in database. Please check backend connection.');
       } else {
         setSession(sessionData);
+        setQuizSource('BACKEND_DB');
         setTimerActive(true);
       }
     } catch (err) {
@@ -124,6 +168,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       setSessionError('Failed to generate randomized quiz. Please verify backend connection.');
     } finally {
       setLoadingSession(false);
+      setGeneratingAi(false);
     }
   };
 
@@ -150,7 +195,6 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
     try {
       setLoadingHistory(true);
       const attempts = await getUserQuizAttemptsApi(user.id);
-      // Filter for this topic or show all
       const topicAttempts = (attempts || []).filter(
         (a) => a.topicId === topic.id || a.topicSlug === topic.slug
       );
@@ -179,16 +223,31 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
     const newSelections = { ...selectedAnswers, [currentQ.id]: optionId };
     setSelectedAnswers(newSelections);
 
-    // If in instant feedback mode, verify answer immediately with backend
+    // Instant verification
     if (instantCheckMode && !checkedAnswers[currentQ.id]) {
-      try {
-        const checkRes = await checkQuizAnswerApi(currentQ.id, optionId);
+      if (quizSource === 'AI_GEMINI') {
+        const selectedOpt = currentQ.options?.find((o) => o.id === optionId);
+        const correctOpt = currentQ.options?.find((o) => o.isCorrect);
+        const checkRes = {
+          isCorrect: Boolean(selectedOpt?.isCorrect),
+          correctOptionId: correctOpt?.id,
+          correctOptionLabel: correctOpt?.label || correctOpt?.optionLabel || 'A',
+          explanation: currentQ.explanation || 'Detailed explanation provided by Google Gemini AI.'
+        };
         setCheckedAnswers((prev) => ({
           ...prev,
           [currentQ.id]: checkRes
         }));
-      } catch (err) {
-        console.error('Failed to check answer:', err);
+      } else {
+        try {
+          const checkRes = await checkQuizAnswerApi(currentQ.id, optionId);
+          setCheckedAnswers((prev) => ({
+            ...prev,
+            [currentQ.id]: checkRes
+          }));
+        } catch (err) {
+          console.error('Failed to check answer:', err);
+        }
       }
     }
   };
@@ -201,21 +260,30 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       setSubmitting(true);
       setTimerActive(false);
 
-      // Check all remaining answers with backend
       const checks = { ...checkedAnswers };
       for (const q of session.questions) {
         if (!checks[q.id] && selectedAnswers[q.id]) {
-          try {
-            const checkRes = await checkQuizAnswerApi(q.id, selectedAnswers[q.id]);
-            checks[q.id] = checkRes;
-          } catch (e) {
-            console.error('Error checking question:', q.id, e);
+          if (quizSource === 'AI_GEMINI') {
+            const selectedOpt = q.options?.find((o) => o.id === selectedAnswers[q.id]);
+            const correctOpt = q.options?.find((o) => o.isCorrect);
+            checks[q.id] = {
+              isCorrect: Boolean(selectedOpt?.isCorrect),
+              correctOptionId: correctOpt?.id,
+              correctOptionLabel: correctOpt?.label || correctOpt?.optionLabel || 'A',
+              explanation: q.explanation || 'Detailed explanation provided by Google Gemini AI.'
+            };
+          } else {
+            try {
+              const checkRes = await checkQuizAnswerApi(q.id, selectedAnswers[q.id]);
+              checks[q.id] = checkRes;
+            } catch (e) {
+              console.error('Error checking question:', q.id, e);
+            }
           }
         }
       }
       setCheckedAnswers(checks);
 
-      // Calculate score
       let correctCount = 0;
       let incorrectCount = 0;
       session.questions.forEach((q) => {
@@ -230,14 +298,13 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       const total = session.questions.length;
       const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
 
-      // Submit attempt record to backend
       const attemptPayload = {
         userId: user?.id || 1,
-        quizId: session.quizId,
+        quizId: session.quizId || 99999,
         subjectSlug: subject?.slug || 'core-java',
         topicId: topic.id,
         topicSlug: topic.slug,
-        category: session.category || 'Core Java',
+        category: `${subject?.name || 'Technical'}${quizSource === 'AI_GEMINI' ? ' (AI Gemini)' : ' (Question Bank)'}`,
         difficulty: session.difficulty || 'GENERAL',
         userAnswersJson: JSON.stringify(selectedAnswers),
         totalQuestions: total,
@@ -247,30 +314,38 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
         timeTakenSeconds: secondsElapsed
       };
 
-      const savedAttempt = await submitQuizAttemptApi(attemptPayload);
-
-      // Update topic card progress in DB
-      await updateCardProgressApi(
-        user?.id || 1,
-        topic.id,
-        'QUIZ',
-        scorePct >= 60, // Completed if score >= 60%
-        scorePct
-      );
-
-      setAttemptResult({
-        total,
-        correct: correctCount,
-        incorrect: incorrectCount,
-        scorePercentage: scorePct,
-        timeTaken: secondsElapsed,
-        attemptId: savedAttempt?.id
-      });
+      try {
+        const savedAttempt = await submitQuizAttemptApi(attemptPayload);
+        await updateCardProgressApi(
+          user?.id || 1,
+          topic.id,
+          'QUIZ',
+          scorePct >= 60,
+          scorePct
+        );
+        setAttemptResult({
+          total,
+          correct: correctCount,
+          incorrect: incorrectCount,
+          scorePercentage: scorePct,
+          timeTaken: secondsElapsed,
+          attemptId: savedAttempt?.id
+        });
+      } catch (saveErr) {
+        console.warn('Attempt could not be persisted in backend, using local result:', saveErr);
+        setAttemptResult({
+          total,
+          correct: correctCount,
+          incorrect: incorrectCount,
+          scorePercentage: scorePct,
+          timeTaken: secondsElapsed
+        });
+      }
 
       setIsSubmitted(true);
     } catch (err) {
       console.error('Failed to submit quiz attempt:', err);
-      alert('Failed to record quiz submission. Please check backend.');
+      alert('Failed to submit quiz attempt.');
     } finally {
       setSubmitting(false);
     }
@@ -300,7 +375,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       await api.post('/quizzes/questions', payload);
       alert('Question added successfully to question pool!');
       setShowAdminModal(false);
-      startNewQuiz(); // reload quiz session
+      startNewQuiz();
     } catch (err) {
       console.error('Failed to save quiz question:', err);
       alert('Failed to save question.');
@@ -309,7 +384,6 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
     }
   };
 
-  // Format time
   const formatTime = (secs) => {
     const mins = Math.floor(secs / 60);
     const remSecs = secs % 60;
@@ -322,10 +396,14 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
   if (loadingSession) {
     return (
       <div className="container py-5 text-center">
-        <div className="spinner-border text-warning" role="status">
-          <span className="visually-hidden">Generating quiz...</span>
+        <div className="spinner-border" role="status" style={{ width: '3rem', height: '3rem', color: 'var(--color-primary)' }}>
+          <span className="visually-hidden">Loading quiz...</span>
         </div>
-        <p className="text-secondary small mt-3">Generating randomized questions with shuffled options...</p>
+        <p className="text-secondary small mt-3 fw-medium">
+          {generatingAi
+            ? 'Connecting to Google Gemini AI to draft 10 customized interview questions...'
+            : 'Loading 10-15 randomized questions from verified question bank...'}
+        </p>
       </div>
     );
   }
@@ -335,80 +413,196 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       {/* Top Breadcrumb & Toolbar */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <Link
-          to={`/subjects/${subject?.slug || 'core-java'}/topics/${topic.slug}`}
-          className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-medium"
-          style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+          to={`/subjects/${subjectSlug}/topics/${topic.slug}`}
+          className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-medium"
+          style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
         >
-          <FiArrowLeft size={16} />
-          <span>Back to Topic Overview</span>
+          <ArrowLeft size={16} />
+          <span>Back to {topic.title} Overview</span>
         </Link>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
+          {/* Gemini API Key Trigger Button */}
+          {hasGeminiKey ? (
+            <button
+              type="button"
+              onClick={() => setShowGeminiModal(true)}
+              className="btn btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold"
+              style={{
+                borderRadius: '12px',
+                border: '1px solid rgba(46, 139, 87, 0.4)',
+                backgroundColor: 'rgba(46, 139, 87, 0.12)',
+                color: '#2E8B57'
+              }}
+              title="Manage your stored Gemini API Key"
+            >
+              <Sparkles size={14} />
+              <span>Gemini AI Connected</span>
+              <Settings size={13} className="ms-1 opacity-75" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowGeminiModal(true)}
+              className="btn btn-sm btn-gold px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-bold shadow-sm"
+              style={{ borderRadius: '12px' }}
+              title="Connect your free Google Gemini API Key for dynamic AI quizzes"
+            >
+              <Key size={14} />
+              <span>Connect Gemini Key (AI Quiz)</span>
+            </button>
+          )}
+
+          {/* Retake AI vs Retake DB buttons */}
+          {hasGeminiKey ? (
+            <div className="btn-group" role="group">
+              <button
+                type="button"
+                onClick={() => startNewQuiz('AI_GEMINI')}
+                className={`btn btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold ${quizSource === 'AI_GEMINI' ? 'btn-navy text-white' : 'btn-outline-secondary'}`}
+                style={{ borderRadius: '12px 0 0 12px' }}
+                title="Generate fresh AI questions from Gemini"
+              >
+                <Sparkles size={13} color={quizSource === 'AI_GEMINI' ? '#D4A017' : 'currentColor'} />
+                <span>AI Quiz</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => startNewQuiz('BACKEND_DB')}
+                className={`btn btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold ${quizSource === 'BACKEND_DB' ? 'btn-royal text-white' : 'btn-outline-secondary'}`}
+                style={{ borderRadius: '0 12px 12px 0' }}
+                title="Load 10-15 verified questions from database"
+              >
+                <Database size={13} />
+                <span>DB Bank (10-15 Qs)</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => startNewQuiz('BACKEND_DB')}
+              className="btn btn-sm btn-royal text-white px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+              style={{ borderRadius: '12px' }}
+            >
+              <RotateCcw size={15} />
+              <span>New DB Questions (10-15)</span>
+            </button>
+          )}
+
           {/* History Button */}
           <button
             type="button"
             onClick={handleToggleHistory}
-            className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-medium"
+            className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 fw-medium"
+            style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
           >
-            <FiBarChart2 size={15} />
-            <span>{showHistory ? 'Hide Attempts' : 'Attempt History'}</span>
-          </button>
-
-          {/* New Random Attempt Button */}
-          <button
-            type="button"
-            onClick={startNewQuiz}
-            className="btn btn-sm btn-outline-warning text-dark rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
-          >
-            <FiRotateCcw size={15} />
-            <span>Retake / New Questions</span>
+            <BarChart2 size={15} />
+            <span>{showHistory ? 'Hide Attempts' : 'Attempts'}</span>
           </button>
 
           {isAdmin && (
             <button
               onClick={() => setShowAdminModal(true)}
-              className="btn btn-sm btn-warning text-dark rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold shadow-sm"
+              className="btn btn-sm btn-navy px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold shadow-sm"
+              style={{ borderRadius: '12px' }}
             >
-              <FiPlus size={15} />
+              <Plus size={15} />
               <span>Add MCQ</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Header Banner */}
+      {/* Fallback Notice if Gemini fails */}
+      {fallbackNotice && (
+        <div
+          className="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-4 shadow-sm"
+          style={{
+            borderRadius: '12px',
+            border: '1px solid rgba(212, 160, 23, 0.4)',
+            backgroundColor: 'rgba(212, 160, 23, 0.12)'
+          }}
+        >
+          <div className="d-flex align-items-center gap-2 small fw-medium" style={{ color: 'var(--text-primary)' }}>
+            <AlertCircle size={18} className="text-warning flex-shrink-0" />
+            <span>{fallbackNotice}</span>
+          </div>
+          <button
+            type="button"
+            className="btn-close"
+            style={{ fontSize: '0.8rem' }}
+            onClick={() => setFallbackNotice(null)}
+          />
+        </div>
+      )}
+
+      {/* Main Header Banner: Executive Deep Navy with Royal Gold Accents */}
       <div
-        className="p-4 rounded-4 border shadow-sm mb-4 position-relative overflow-hidden"
+        className="p-4 p-md-5 mb-4 position-relative overflow-hidden"
         style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-color)',
-          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.09) 0%, rgba(217, 119, 6, 0.03) 100%)'
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, #14213D 0%, #1D3557 100%)',
+          color: '#FFFFFF',
+          boxShadow: '0 8px 24px rgba(20, 33, 61, 0.12)'
         }}
       >
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-          <div className="d-flex align-items-center gap-2">
-            <span className="badge rounded-pill bg-warning bg-opacity-20 text-dark fw-bold px-3 py-1" style={{ fontSize: '0.78rem' }}>
-              {subject?.name || 'Core Java'} • RANDOMIZED QUIZ
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <span className="badge-gold">
+              {(subject?.name || 'CORE JAVA').toUpperCase()} • {quizSource === 'AI_GEMINI' ? '✨ GEMINI AI INTERVIEW QUIZ' : '📚 VERIFIED QUESTION BANK'}
             </span>
-            <span className="text-secondary small">• 5 Questions / Session</span>
+            <span
+              className="badge rounded-pill px-2.5 py-1"
+              style={{
+                backgroundColor: quizSource === 'AI_GEMINI' ? 'rgba(46, 139, 87, 0.3)' : 'rgba(255, 255, 255, 0.15)',
+                color: '#FFFFFF',
+                fontSize: '0.75rem',
+                fontWeight: 500,
+                border: quizSource === 'AI_GEMINI' ? '1px solid rgba(52, 211, 153, 0.4)' : 'none'
+              }}
+            >
+              {session?.questions?.length || 10} Questions / Session
+            </span>
+            {quizSource === 'AI_GEMINI' && (
+              <span
+                className="badge rounded-pill px-2 py-0.5"
+                style={{
+                  backgroundColor: 'rgba(212, 160, 23, 0.25)',
+                  color: '#FBBF24',
+                  border: '1px solid rgba(212, 160, 23, 0.4)',
+                  fontSize: '0.72rem'
+                }}
+              >
+                Model: gemini-1.5-flash
+              </span>
+            )}
           </div>
 
           {/* Timer Display */}
-          <div className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white border shadow-sm">
-            <FiClock className="text-warning" size={15} />
-            <span className="font-monospace fw-bold text-dark small">{formatTime(secondsElapsed)}</span>
+          <div
+            className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill"
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.15)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+              color: '#FFFFFF'
+            }}
+          >
+            <Clock className="text-accent" size={15} />
+            <span className="font-monospace fw-bold small">{formatTime(secondsElapsed)}</span>
           </div>
         </div>
 
-        <h1 className="fw-extrabold mb-2" style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.5rem, 3vw, 2.1rem)' }}>
+        <h1 className="fw-extrabold mb-2 text-white" style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.3rem)', letterSpacing: '-0.02em' }}>
           {topic.title} — Knowledge Check
         </h1>
-        <p className="text-secondary small mb-0" style={{ maxWidth: '720px' }}>
-          Test your conceptual depth and code-tracing readiness with dynamic questions selected from our bank. Every attempt generates a new question combination with randomized options.
+        <p className="lead fs-6 mb-3" style={{ color: '#E2E8F0', maxWidth: '750px' }}>
+          {quizSource === 'AI_GEMINI'
+            ? 'Dynamic questions generated on-the-fly by Google Gemini AI based on your topic. Every attempt challenges your technical depth with fresh interview scenarios.'
+            : 'Test your conceptual depth and code-tracing readiness with verified technical questions. Every attempt loads 10-15 randomized questions with shuffled options.'}
         </p>
 
         {/* Feedback Mode Switch */}
-        <div className="mt-3 d-flex align-items-center gap-3">
+        <div className="d-flex align-items-center gap-3">
           <div className="form-check form-switch mb-0">
             <input
               className="form-check-input"
@@ -418,7 +612,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
               disabled={isSubmitted}
               onChange={(e) => setInstantCheckMode(e.target.checked)}
             />
-            <label className="form-check-label small text-secondary fw-semibold" htmlFor="instantCheckSwitch">
+            <label className="form-check-label small text-white opacity-90 fw-semibold" htmlFor="instantCheckSwitch">
               Instant feedback & explanation on answer select
             </label>
           </div>
@@ -427,9 +621,17 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
       {/* Attempt History Card (Collapsible) */}
       {showHistory && (
-        <div className="rounded-4 border shadow-sm p-4 mb-4 bg-white">
-          <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
-            <FiBarChart2 className="text-warning" /> Your Past Attempts for this Topic
+        <div
+          className="p-4 mb-4"
+          style={{
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '12px',
+            border: '1px solid var(--border-color)',
+            boxShadow: 'var(--shadow-subtle)'
+          }}
+        >
+          <h5 className="fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+            <BarChart2 className="text-accent" /> Your Past Attempts for this Topic
           </h5>
           {loadingHistory ? (
             <p className="text-secondary small">Loading history...</p>
@@ -457,10 +659,8 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                       </td>
                       <td>
                         <span
-                          className={`badge rounded-pill px-2 py-1 small ${
-                            att.scorePercentage >= 60
-                              ? 'bg-success bg-opacity-15 text-success'
-                              : 'bg-danger bg-opacity-15 text-danger'
+                          className={`badge rounded-pill px-2.5 py-1 small fw-semibold ${
+                            att.scorePercentage >= 60 ? 'badge-completed text-white' : 'badge-gold'
                           }`}
                         >
                           {att.scorePercentage >= 60 ? 'PASSED' : 'NEEDS PRACTICE'}
@@ -481,22 +681,23 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       {/* Final Results Summary Card (After Submission) */}
       {isSubmitted && attemptResult && (
         <div
-          className="p-4 p-md-5 rounded-4 border shadow-sm mb-4 text-center animate__animated animate__fadeIn"
+          className="p-4 p-md-5 mb-4 text-center animate__animated animate__fadeIn"
           style={{
             backgroundColor: 'var(--bg-card)',
-            borderColor: attemptResult.scorePercentage >= 60 ? '#10b981' : '#f59e0b',
-            borderWidth: '2px'
+            borderRadius: '12px',
+            border: `2px solid ${attemptResult.scorePercentage >= 60 ? '#2E8B57' : '#D4A017'}`,
+            boxShadow: 'var(--shadow-subtle)'
           }}
         >
           <div
             className="rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3 text-white shadow-sm"
             style={{
-              backgroundColor: attemptResult.scorePercentage >= 60 ? '#10b981' : '#f59e0b',
+              backgroundColor: attemptResult.scorePercentage >= 60 ? '#2E8B57' : '#D4A017',
               width: '64px',
               height: '64px'
             }}
           >
-            <FiAward size={32} />
+            <Award size={32} />
           </div>
 
           <h3 className="fw-extrabold mb-1" style={{ color: 'var(--text-primary)' }}>
@@ -507,19 +708,19 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
           </p>
 
           <div className="d-flex justify-content-center gap-3 flex-wrap mb-4">
-            <div className="p-3 px-4 rounded-3 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-secondary)', minWidth: '120px' }}>
+            <div className="p-3 px-4 rounded-3 text-center" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', minWidth: '120px', borderRadius: '12px' }}>
               <div className="text-secondary small fw-semibold">Score</div>
-              <div className="fs-4 fw-extrabold text-primary">{attemptResult.scorePercentage}%</div>
+              <div className="fs-4 fw-extrabold" style={{ color: 'var(--color-primary)' }}>{attemptResult.scorePercentage}%</div>
             </div>
-            <div className="p-3 px-4 rounded-3 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-secondary)', minWidth: '120px' }}>
+            <div className="p-3 px-4 rounded-3 text-center" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', minWidth: '120px', borderRadius: '12px' }}>
               <div className="text-secondary small fw-semibold">Correct</div>
               <div className="fs-4 fw-extrabold text-success">{attemptResult.correct}</div>
             </div>
-            <div className="p-3 px-4 rounded-3 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-secondary)', minWidth: '120px' }}>
+            <div className="p-3 px-4 rounded-3 text-center" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', minWidth: '120px', borderRadius: '12px' }}>
               <div className="text-secondary small fw-semibold">Incorrect</div>
               <div className="fs-4 fw-extrabold text-danger">{attemptResult.incorrect}</div>
             </div>
-            <div className="p-3 px-4 rounded-3 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-secondary)', minWidth: '120px' }}>
+            <div className="p-3 px-4 rounded-3 text-center" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', minWidth: '120px', borderRadius: '12px' }}>
               <div className="text-secondary small fw-semibold">Time</div>
               <div className="fs-4 fw-extrabold font-monospace" style={{ color: 'var(--text-primary)' }}>{formatTime(attemptResult.timeTaken)}</div>
             </div>
@@ -528,9 +729,10 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
           <div className="d-flex justify-content-center gap-2">
             <button
               onClick={startNewQuiz}
-              className="btn btn-warning text-dark fw-bold px-4 py-2.5 rounded-3 d-inline-flex align-items-center gap-2 shadow-sm"
+              className="btn btn-navy px-4 py-2.5 d-inline-flex align-items-center gap-2 shadow-sm fw-bold"
+              style={{ borderRadius: '12px' }}
             >
-              <FiRotateCcw size={16} />
+              <RotateCcw size={16} />
               <span>Retake Quiz (Randomized)</span>
             </button>
           </div>
@@ -539,11 +741,19 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
       {/* Error or Empty State */}
       {sessionError && (
-        <div className="p-5 text-center rounded-4 border bg-white shadow-sm my-4">
-          <FiAlertCircle size={40} className="text-warning mb-3" />
-          <h5 className="fw-bold text-dark">{sessionError}</h5>
+        <div
+          className="p-5 text-center my-4"
+          style={{
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '12px',
+            border: '1px solid var(--border-color)',
+            boxShadow: 'var(--shadow-subtle)'
+          }}
+        >
+          <AlertCircle size={40} className="text-accent mb-3" />
+          <h5 className="fw-bold" style={{ color: 'var(--text-primary)' }}>{sessionError}</h5>
           <p className="text-secondary small mb-3">Please check back soon or try regenerating.</p>
-          <button onClick={startNewQuiz} className="btn btn-sm btn-outline-warning text-dark rounded-pill px-4 py-2">
+          <button onClick={startNewQuiz} className="btn btn-navy btn-sm px-4 py-2" style={{ borderRadius: '12px' }}>
             Try Again
           </button>
         </div>
@@ -552,30 +762,55 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       {/* Main MCQ Question Card */}
       {!sessionError && session && currentQ && (
         <div
-          className="rounded-4 border shadow-sm mb-4 overflow-hidden"
-          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}
+          className="mb-4 overflow-hidden"
+          style={{
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '12px',
+            border: '1px solid var(--border-color)',
+            boxShadow: 'var(--shadow-subtle)'
+          }}
         >
           {/* Header Bar */}
           <div
             className="p-3 px-md-4 border-bottom d-flex align-items-center justify-content-between"
-            style={{ backgroundColor: '#f8fafc' }}
+            style={{
+              backgroundColor: 'var(--bg-secondary)',
+              borderColor: 'var(--border-color)'
+            }}
           >
             <div className="d-flex align-items-center gap-2">
-              <span className="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold small">
+              <span
+                className="badge rounded-pill px-3 py-1 fw-bold small text-white"
+                style={{ backgroundColor: '#14213D' }}
+              >
                 Question {currentIndex + 1} of {session.questions.length}
               </span>
-              <span className="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 small">
+              <span
+                className="badge rounded-pill px-2.5 py-1 small fw-semibold"
+                style={{
+                  backgroundColor: 'rgba(29, 53, 87, 0.1)',
+                  color: 'var(--color-secondary)',
+                  border: '1px solid rgba(29, 53, 87, 0.2)'
+                }}
+              >
                 {currentQ.difficulty || 'Beginner'}
               </span>
               {currentQ.sourceReference && (
-                <span className="badge bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25 px-2 py-1 small fw-normal">
+                <span
+                  className="badge rounded-pill px-2.5 py-1 small fw-normal"
+                  style={{
+                    backgroundColor: 'rgba(20, 33, 61, 0.05)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-color)'
+                  }}
+                >
                   Source: {currentQ.sourceReference}
                 </span>
               )}
             </div>
 
             <div className="small text-secondary">
-              Answered: <strong className="text-dark">{Object.keys(selectedAnswers).length}</strong>/{session.questions.length}
+              Answered: <strong style={{ color: 'var(--text-primary)' }}>{Object.keys(selectedAnswers).length}</strong>/{session.questions.length}
             </div>
           </div>
 
@@ -587,9 +822,19 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
             {/* Code Snippet if present */}
             {currentQ.codeSnippet && (
-              <div className="rounded-3 overflow-hidden border mb-4 shadow-sm" style={{ backgroundColor: '#0f172a' }}>
-                <div className="px-3 py-1.5 bg-dark border-bottom border-secondary border-opacity-25 small font-monospace text-info">
-                  Code Snippet
+              <div
+                className="rounded-3 overflow-hidden border mb-4 shadow-sm"
+                style={{
+                  backgroundColor: '#0F172A',
+                  borderColor: '#1E293B',
+                  borderRadius: '12px'
+                }}
+              >
+                <div
+                  className="px-3 py-1.5 border-bottom small font-monospace d-flex align-items-center gap-2"
+                  style={{ backgroundColor: '#14213D', borderColor: 'rgba(255, 255, 255, 0.1)', color: '#D4A017' }}
+                >
+                  <span className="badge-gold">Code Snippet</span>
                 </div>
                 <pre className="p-3 mb-0 text-white font-monospace small overflow-x-auto">
                   <code>{currentQ.codeSnippet}</code>
@@ -599,29 +844,31 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
             {/* 4 Shuffled Options */}
             <div className="d-flex flex-column gap-2.5 my-4">
-              {currentQ.options.map((option) => {
+              {currentQ.options.map((option, optIdx) => {
                 const isSelected = selectedAnswers[currentQ.id] === option.id;
                 const checkInfo = checkedAnswers[currentQ.id];
+                const displayLabel = option.label || option.optionLabel || ['A', 'B', 'C', 'D'][optIdx];
+                const displayText = option.text || option.optionText || option.choice || option.value || '';
 
-                // Styling logic when checked
                 let optionStyle = {
                   borderColor: 'var(--border-color)',
                   backgroundColor: 'var(--bg-card)',
-                  color: 'var(--text-primary)'
+                  color: 'var(--text-primary)',
+                  borderRadius: '12px'
                 };
 
                 let iconComponent = (
                   <span
-                    className="rounded-circle border d-inline-flex align-items-center justify-content-center fw-bold small"
+                    className="rounded-circle border d-inline-flex align-items-center justify-content-center fw-bold small flex-shrink-0"
                     style={{
                       width: '32px',
                       height: '32px',
-                      backgroundColor: isSelected ? '#f59e0b' : '#f1f5f9',
-                      color: isSelected ? '#ffffff' : '#475569',
-                      borderColor: isSelected ? '#d97706' : '#cbd5e1'
+                      backgroundColor: isSelected ? '#1D3557' : 'rgba(20, 33, 61, 0.05)',
+                      color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
+                      borderColor: isSelected ? '#14213D' : 'var(--border-color)'
                     }}
                   >
-                    {option.label}
+                    {displayLabel}
                   </span>
                 );
 
@@ -629,32 +876,35 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                   const isCorrectOption = checkInfo.correctOptionId === option.id;
                   if (isCorrectOption) {
                     optionStyle = {
-                      borderColor: '#10b981',
-                      backgroundColor: '#ecfdf5',
-                      color: '#065f46'
+                      borderColor: '#2E8B57',
+                      backgroundColor: 'rgba(46, 139, 87, 0.1)',
+                      color: '#2E8B57',
+                      borderRadius: '12px'
                     };
                     iconComponent = (
-                      <span className="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center" style={{ width: '32px', height: '32px' }}>
-                        <FiCheck size={18} />
+                      <span className="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 text-white" style={{ width: '32px', height: '32px', backgroundColor: '#2E8B57' }}>
+                        <Check size={18} />
                       </span>
                     );
                   } else if (isSelected && !checkInfo.isCorrect) {
                     optionStyle = {
-                      borderColor: '#ef4444',
-                      backgroundColor: '#fef2f2',
-                      color: '#991b1b'
+                      borderColor: '#DC5353',
+                      backgroundColor: 'rgba(220, 83, 83, 0.1)',
+                      color: '#DC5353',
+                      borderRadius: '12px'
                     };
                     iconComponent = (
-                      <span className="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center" style={{ width: '32px', height: '32px' }}>
-                        <FiX size={18} />
+                      <span className="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 text-white" style={{ width: '32px', height: '32px', backgroundColor: '#DC5353' }}>
+                        <X size={18} />
                       </span>
                     );
                   }
                 } else if (isSelected) {
                   optionStyle = {
-                    borderColor: '#f59e0b',
-                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                    color: 'var(--text-primary)'
+                    borderColor: '#1D3557',
+                    backgroundColor: 'rgba(29, 53, 87, 0.08)',
+                    color: 'var(--text-primary)',
+                    borderRadius: '12px'
                   };
                 }
 
@@ -664,7 +914,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                     type="button"
                     onClick={() => handleSelectOption(option.id)}
                     disabled={isSubmitted || !!checkInfo}
-                    className="p-3 px-4 rounded-3 border text-start d-flex align-items-center gap-3 transition-all"
+                    className="p-3 px-4 border text-start d-flex align-items-center gap-3 transition-all"
                     style={{
                       ...optionStyle,
                       cursor: (isSubmitted || !!checkInfo) ? 'default' : 'pointer'
@@ -672,7 +922,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                   >
                     {iconComponent}
                     <span className="fs-6 fw-medium flex-grow-1" style={{ lineHeight: 1.5 }}>
-                      {option.text}
+                      {displayText}
                     </span>
                   </button>
                 );
@@ -682,28 +932,29 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
             {/* Explanation / Verification Box */}
             {isCurrentChecked && (
               <div
-                className="p-4 rounded-3 border mt-4 animate__animated animate__fadeIn"
+                className="p-4 mt-4 animate__animated animate__fadeIn"
                 style={{
                   backgroundColor: 'var(--bg-secondary)',
-                  borderColor: isCurrentChecked.isCorrect ? '#10b981' : '#ef4444'
+                  border: `1px solid ${isCurrentChecked.isCorrect ? '#2E8B57' : '#DC5353'}`,
+                  borderRadius: '12px'
                 }}
               >
                 <div className="d-flex align-items-center gap-2 mb-2">
                   {isCurrentChecked.isCorrect ? (
-                    <span className="badge bg-success px-2.5 py-1 text-white fw-bold d-inline-flex align-items-center gap-1">
-                      <FiCheckCircle size={14} /> Correct Answer!
+                    <span className="badge rounded-pill px-2.5 py-1 text-white fw-bold d-inline-flex align-items-center gap-1" style={{ backgroundColor: '#2E8B57' }}>
+                      <CheckCircle2 size={14} /> Correct Answer!
                     </span>
                   ) : (
-                    <span className="badge bg-danger px-2.5 py-1 text-white fw-bold d-inline-flex align-items-center gap-1">
-                      <FiXCircle size={14} /> Incorrect
+                    <span className="badge rounded-pill px-2.5 py-1 text-white fw-bold d-inline-flex align-items-center gap-1" style={{ backgroundColor: '#DC5353' }}>
+                      <XCircle size={14} /> Incorrect
                     </span>
                   )}
                   <span className="small fw-semibold text-secondary">
-                    Correct Option: <strong className="text-dark dark:text-light">Option {isCurrentChecked.correctOptionLabel}</strong>
+                    Correct Option: <strong style={{ color: 'var(--text-primary)' }}>Option {isCurrentChecked.correctOptionLabel}</strong>
                   </span>
                 </div>
                 <div className="small" style={{ color: 'var(--text-secondary)' }}>
-                  <BulletPointsRenderer content={isCurrentChecked.explanation} bulletColor="#10b981" />
+                  <BulletPointsRenderer content={isCurrentChecked.explanation} bulletColor="#1D3557" />
                 </div>
               </div>
             )}
@@ -712,15 +963,19 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
           {/* Navigation Bar */}
           <div
             className="p-3 px-md-4 border-top d-flex align-items-center justify-content-between gap-3"
-            style={{ backgroundColor: 'var(--bg-secondary)' }}
+            style={{
+              backgroundColor: 'var(--bg-secondary)',
+              borderColor: 'var(--border-color)'
+            }}
           >
             <button
               type="button"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+              className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+              style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
             >
-              <FiArrowLeft size={16} />
+              <ArrowLeft size={16} />
               <span>Previous</span>
             </button>
 
@@ -731,21 +986,43 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                 const isAns = selectedAnswers[q.id];
                 const res = checkedAnswers[q.id];
 
-                let bgClass = 'btn-outline-secondary bg-white text-secondary';
+                let dotStyle = {
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)',
+                  borderColor: 'var(--border-color)'
+                };
+
                 if (res) {
-                  bgClass = res.isCorrect ? 'btn-success text-white' : 'btn-danger text-white';
+                  dotStyle = {
+                    backgroundColor: res.isCorrect ? '#2E8B57' : '#DC5353',
+                    color: '#FFFFFF',
+                    borderColor: 'transparent'
+                  };
                 } else if (isAns) {
-                  bgClass = 'btn-warning text-dark';
+                  dotStyle = {
+                    backgroundColor: '#1D3557',
+                    color: '#FFFFFF',
+                    borderColor: 'transparent'
+                  };
                 } else if (isCurrent) {
-                  bgClass = 'btn-dark text-white';
+                  dotStyle = {
+                    backgroundColor: '#14213D',
+                    color: '#FFFFFF',
+                    borderColor: 'transparent'
+                  };
                 }
 
                 return (
                   <button
                     key={q.id}
                     onClick={() => setCurrentIndex(idx)}
-                    className={`btn btn-sm p-0 rounded-circle border fw-bold ${bgClass}`}
-                    style={{ width: '30px', height: '30px', fontSize: '0.8rem' }}
+                    className="btn btn-sm p-0 rounded-circle border fw-bold"
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      fontSize: '0.8rem',
+                      ...dotStyle
+                    }}
                     title={`Question ${idx + 1}`}
                   >
                     {idx + 1}
@@ -758,19 +1035,21 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
               <button
                 type="button"
                 onClick={() => setCurrentIndex((prev) => Math.min(session.questions.length - 1, prev + 1))}
-                className="btn btn-sm btn-warning text-dark rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2 fw-bold shadow-sm"
+                className="btn btn-sm btn-royal text-white px-4 py-2 d-inline-flex align-items-center gap-2 fw-bold shadow-sm"
+                style={{ borderRadius: '12px' }}
               >
                 <span>Next</span>
-                <FiArrowRight size={16} />
+                <ArrowRight size={16} />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleSubmitQuiz}
                 disabled={submitting || isSubmitted}
-                className="btn btn-sm btn-success text-white rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2 fw-bold shadow-sm"
+                className="btn btn-sm btn-navy text-white px-4 py-2 d-inline-flex align-items-center gap-2 fw-bold shadow-sm"
+                style={{ borderRadius: '12px' }}
               >
-                <FiCheckCircle size={16} />
+                <CheckCircle2 size={16} />
                 <span>{submitting ? 'Submitting...' : isSubmitted ? 'Submitted' : 'Submit Quiz'}</span>
               </button>
             )}
@@ -779,14 +1058,22 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
       )}
 
       {/* Topic Previous / Next Footer Navigation */}
-      <div className="p-4 rounded-4 border shadow-sm mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
+      <div
+        className="p-4 mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderRadius: '12px',
+          border: '1px solid var(--border-color)',
+          boxShadow: 'var(--shadow-subtle)'
+        }}
+      >
         {prevTopic ? (
           <Link
             to={`/subjects/${subjectSlug}/topics/${prevTopic.slug}/quiz`}
-            className="btn btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
-            style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+            className="btn btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
+            style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
           >
-            <FiChevronLeft size={16} />
+            <ChevronLeft size={16} />
             <span>Previous: {prevTopic.title}</span>
           </Link>
         ) : (
@@ -795,21 +1082,21 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
         <Link
           to={`/subjects/${subjectSlug}/topics/${topic.slug}/notes`}
-          className="btn btn-primary px-4 py-2 rounded-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
-          style={{ backgroundColor: '#0062ff' }}
+          className="btn btn-navy px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+          style={{ borderRadius: '12px' }}
         >
           <span>Review Topic Notes</span>
-          <FiArrowRight size={16} />
+          <ArrowRight size={16} />
         </Link>
 
         {nextTopic ? (
           <Link
             to={`/subjects/${subjectSlug}/topics/${nextTopic.slug}/quiz`}
-            className="btn btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
-            style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+            className="btn btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
+            style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
           >
             <span>Next: {nextTopic.title}</span>
-            <FiChevronRight size={16} />
+            <ChevronRight size={16} />
           </Link>
         ) : (
           <div></div>
@@ -818,21 +1105,22 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
       {/* Admin Add MCQ Modal */}
       {showAdminModal && (
-        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(20, 33, 61, 0.6)', zIndex: 1060 }}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable">
-            <div className="modal-content rounded-4 border-0 shadow">
-              <div className="modal-header border-bottom px-4 py-3">
-                <h5 className="modal-title fw-bold">Add MCQ Question to Bank</h5>
+            <div className="modal-content border-0 shadow" style={{ borderRadius: '12px', backgroundColor: 'var(--bg-card)' }}>
+              <div className="modal-header border-bottom px-4 py-3" style={{ borderColor: 'var(--border-color)' }}>
+                <h5 className="modal-title fw-bold" style={{ color: 'var(--text-primary)' }}>Add MCQ Question to Bank</h5>
                 <button type="button" className="btn-close" onClick={() => setShowAdminModal(false)} />
               </div>
               <form onSubmit={handleAdminSaveQuestion}>
                 <div className="modal-body px-4 py-3">
                   <div className="row g-3">
                     <div className="col-12 col-md-8">
-                      <label className="form-label small fw-bold">Question Text *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Question Text *</label>
                       <input
                         type="text"
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         required
                         value={newQuestionData.questionText}
                         onChange={(e) => setNewQuestionData({ ...newQuestionData, questionText: e.target.value })}
@@ -840,9 +1128,10 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                       />
                     </div>
                     <div className="col-12 col-md-4">
-                      <label className="form-label small fw-bold">Difficulty</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Difficulty</label>
                       <select
-                        className="form-select rounded-3"
+                        className="form-select"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         value={newQuestionData.difficulty}
                         onChange={(e) => setNewQuestionData({ ...newQuestionData, difficulty: e.target.value })}
                       >
@@ -853,9 +1142,10 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-bold">Optional Code Snippet</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Optional Code Snippet</label>
                       <textarea
-                        className="form-control rounded-3 font-monospace small"
+                        className="form-control font-monospace small"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="2"
                         value={newQuestionData.codeSnippet}
                         onChange={(e) => setNewQuestionData({ ...newQuestionData, codeSnippet: e.target.value })}
@@ -865,10 +1155,10 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
 
                     {/* 4 Options */}
                     <div className="col-12">
-                      <label className="form-label small fw-bold mb-2">Options (Select the correct one) *</label>
+                      <label className="form-label small fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>Options (Select the correct one) *</label>
                       {newQuestionData.options.map((opt, idx) => (
                         <div key={idx} className="input-group mb-2">
-                          <span className="input-group-text bg-light fw-bold">
+                          <span className="input-group-text bg-light fw-bold" style={{ borderRadius: '12px 0 0 12px' }}>
                             {['A', 'B', 'C', 'D'][idx]}
                           </span>
                           <input
@@ -883,7 +1173,7 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                               setNewQuestionData({ ...newQuestionData, options: updated });
                             }}
                           />
-                          <div className="input-group-text bg-white">
+                          <div className="input-group-text bg-white" style={{ borderRadius: '0 12px 12px 0' }}>
                             <input
                               className="form-check-input mt-0 me-1"
                               type="radio"
@@ -904,9 +1194,10 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-bold">Explanation (Shown after answering) *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Explanation (Shown after answering) *</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="3"
                         required
                         value={newQuestionData.explanation}
@@ -916,11 +1207,11 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
                     </div>
                   </div>
                 </div>
-                <div className="modal-footer border-top px-4 py-3">
-                  <button type="button" className="btn btn-secondary rounded-3" onClick={() => setShowAdminModal(false)}>
+                <div className="modal-footer border-top px-4 py-3" style={{ borderColor: 'var(--border-color)' }}>
+                  <button type="button" className="btn btn-outline-secondary" style={{ borderRadius: '12px' }} onClick={() => setShowAdminModal(false)}>
                     Cancel
                   </button>
-                  <button type="submit" disabled={adminSaving} className="btn btn-warning text-dark fw-bold rounded-3 px-4 shadow-sm">
+                  <button type="submit" disabled={adminSaving} className="btn btn-navy px-4 shadow-sm" style={{ borderRadius: '12px' }}>
                     {adminSaving ? 'Saving...' : 'Save MCQ to Bank'}
                   </button>
                 </div>
@@ -929,6 +1220,20 @@ export default function TopicQuizSystem({ topic, subject, allTopics = [] }) {
           </div>
         </div>
       )}
+      {/* Connect Google Gemini API Key Modal */}
+      <ConnectGeminiModal
+        isOpen={showGeminiModal}
+        onClose={() => setShowGeminiModal(false)}
+        onKeyUpdated={(newKey) => {
+          const keyExists = Boolean(newKey && newKey.trim());
+          setHasGeminiKey(keyExists);
+          if (keyExists) {
+            startNewQuiz('AI_GEMINI');
+          } else {
+            startNewQuiz('BACKEND_DB');
+          }
+        }}
+      />
     </div>
   );
 }

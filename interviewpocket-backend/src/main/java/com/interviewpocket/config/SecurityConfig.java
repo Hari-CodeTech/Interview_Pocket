@@ -62,6 +62,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/auth/google-status").permitAll()
                 .requestMatchers("/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/mock-interviews/status").permitAll()
+                .requestMatchers("/api/mock-interviews/**").authenticated()
                 .anyRequest().permitAll()
             );
 

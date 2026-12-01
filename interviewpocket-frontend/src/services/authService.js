@@ -22,6 +22,18 @@ export const registerApi = async ({ fullName, email, password }) => {
   return response.data;
 };
 
+export const googleAuthApi = async ({ email, name, googleId, picture, idToken, password }) => {
+  const response = await api.post('/auth/google', {
+    email: email?.trim(),
+    name: name?.trim(),
+    googleId,
+    picture,
+    idToken,
+    password
+  });
+  return response.data;
+};
+
 export const getMeApi = async () => {
   const response = await api.get('/auth/me');
   return response.data;

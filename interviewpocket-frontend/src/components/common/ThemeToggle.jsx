@@ -1,24 +1,31 @@
 import React from 'react';
 import { useTheme } from '../../context/ThemeContext';
-import { FiSun, FiMoon } from 'react-icons/fi';
+import { Sun, Moon } from 'lucide-react';
 
 export default function ThemeToggle({ className = '' }) {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
 
   return (
     <button
       onClick={toggleTheme}
-      className={`btn btn-sm btn-pocket-outline rounded-circle p-2 d-inline-flex align-items-center justify-content-center ${className}`}
-      style={{ width: '38px', height: '38px' }}
-      title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode (Press T)`}
+      type="button"
+      className={`btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center border ${className}`}
+      style={{
+        width: '36px',
+        height: '36px',
+        backgroundColor: 'var(--bg-card)',
+        borderColor: isDark ? 'rgba(212, 160, 23, 0.4)' : 'var(--border-color)',
+        color: isDark ? '#D4A017' : '#14213D',
+        transition: 'all 0.2s ease'
+      }}
+      title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
       aria-label="Toggle Dark and Light theme"
     >
       {isDark ? (
-        <FiSun className="text-warning" size={18} />
+        <Sun size={17} color="#D4A017" />
       ) : (
-        <FiMoon className="text-secondary" size={18} />
+        <Moon size={17} color="#14213D" />
       )}
     </button>
   );
 }
-

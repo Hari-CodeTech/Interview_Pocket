@@ -13,19 +13,19 @@ import {
   runRagTestPipeline
 } from '../../services/ragService';
 import {
-  FiCpu,
-  FiZap,
-  FiCheckCircle,
-  FiXCircle,
-  FiAlertTriangle,
-  FiDatabase,
-  FiFileText,
-  FiAward,
-  FiRefreshCw,
-  FiLayers,
-  FiCheck,
-  FiX
-} from 'react-icons/fi';
+  Cpu,
+  Zap,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Database,
+  FileText,
+  Award,
+  RefreshCw,
+  Layers,
+  Check,
+  X
+} from 'lucide-react';
 
 export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
   const [status, setStatus] = useState(null);
@@ -220,31 +220,38 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
 
   return (
     <div className="mb-4">
-      {/* Pilot Scope Card */}
+      {/* Pilot Scope Card: Deep Navy + Royal Gold */}
       <div
-        className="p-4 rounded-4 border shadow-sm"
+        className="p-4 shadow-sm"
         style={{
-          backgroundColor: '#0f172a',
-          color: '#f8fafc',
-          borderColor: '#1e293b'
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, #14213D 0%, #1D3557 100%)',
+          color: '#FFFFFF',
+          border: '1px solid rgba(212, 160, 23, 0.25)',
+          boxShadow: '0 8px 24px rgba(20, 33, 61, 0.14)'
         }}
       >
         <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3 border-bottom border-secondary border-opacity-25 pb-3">
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-3">
             <span
               className="rounded-3 p-2 text-white d-inline-flex align-items-center justify-content-center shadow-sm"
-              style={{ background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' }}
+              style={{
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #1D3557 0%, #D4A017 100%)',
+                width: '42px',
+                height: '42px'
+              }}
             >
-              <FiCpu size={20} />
+              <Cpu size={22} />
             </span>
             <div>
-              <div className="d-flex align-items-center gap-2">
+              <div className="d-flex align-items-center gap-2 flex-wrap">
                 <h5 className="fw-bold mb-0 text-white">AI Content Generator (RAG Pipeline)</h5>
-                <span className="badge bg-warning text-dark fw-bold" style={{ fontSize: '0.72rem' }}>
+                <span className="badge-gold">
                   PILOT: FRONTEND ONLY
                 </span>
               </div>
-              <p className="text-secondary small mb-0 mt-0.5">
+              <p className="small mb-0 mt-0.5" style={{ color: '#E2E8F0', fontSize: '0.82rem' }}>
                 Approved Notes → Semantic Chunking → 384-D Vector Store → Similarity Retrieval → Grounded LLM → Strict Validation → MySQL
               </p>
             </div>
@@ -252,14 +259,38 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
 
           {/* Quick Metrics */}
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <span className="badge bg-dark border border-secondary px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5">
-              <FiDatabase className="text-info" size={13} /> Chunks: <strong className="text-info">{status?.vectorChunksCount ?? 0}</strong>
+            <span
+              className="badge px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#FFFFFF',
+                borderRadius: '12px',
+                border: '1px solid rgba(255, 255, 255, 0.15)'
+              }}
+            >
+              <Database size={13} className="text-accent" /> Chunks: <strong className="text-accent">{status?.vectorChunksCount ?? 0}</strong>
             </span>
-            <span className="badge bg-dark border border-secondary px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5">
-              <FiFileText className="text-success" size={13} /> Approved Qs: <strong className="text-success">{status?.approvedQuestionsCount ?? 0}</strong>
+            <span
+              className="badge px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#FFFFFF',
+                borderRadius: '12px',
+                border: '1px solid rgba(255, 255, 255, 0.15)'
+              }}
+            >
+              <FileText size={13} style={{ color: '#2E8B57' }} /> Approved Qs: <strong style={{ color: '#2E8B57' }}>{status?.approvedQuestionsCount ?? 0}</strong>
             </span>
-            <span className="badge bg-dark border border-secondary px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5">
-              <FiAward className="text-warning" size={13} /> Approved Quizzes: <strong className="text-warning">{status?.approvedQuizzesCount ?? 0}</strong>
+            <span
+              className="badge px-2.5 py-1.5 small font-monospace d-inline-flex align-items-center gap-1.5"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#FFFFFF',
+                borderRadius: '12px',
+                border: '1px solid rgba(255, 255, 255, 0.15)'
+              }}
+            >
+              <Award size={13} className="text-accent" /> Approved Quizzes: <strong className="text-accent">{status?.approvedQuizzesCount ?? 0}</strong>
             </span>
           </div>
         </div>
@@ -270,7 +301,8 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
             <button
               onClick={handleGenerateQuestions}
               disabled={generatingQuestions || generatingQuiz}
-              className="btn btn-sm btn-primary rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+              className="btn btn-sm btn-royal text-white px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+              style={{ borderRadius: '12px' }}
             >
               {generatingQuestions ? (
                 <>
@@ -279,7 +311,7 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                 </>
               ) : (
                 <>
-                  <FiZap size={15} />
+                  <Zap size={15} className="text-accent" />
                   <span>Generate Interview Questions</span>
                 </>
               )}
@@ -288,7 +320,8 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
             <button
               onClick={handleGenerateQuiz}
               disabled={generatingQuestions || generatingQuiz}
-              className="btn btn-sm btn-outline-warning rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm text-warning"
+              className="btn btn-sm btn-gold text-dark px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+              style={{ borderRadius: '12px' }}
             >
               {generatingQuiz ? (
                 <>
@@ -297,7 +330,7 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                 </>
               ) : (
                 <>
-                  <FiAward size={15} />
+                  <Award size={15} />
                   <span>Generate Quiz</span>
                 </>
               )}
@@ -305,11 +338,12 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
 
             <button
               onClick={handleOpenReview}
-              className={`btn btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm ${
-                totalPending > 0 ? 'btn-warning text-dark' : 'btn-outline-light'
+              className={`btn btn-sm px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm ${
+                totalPending > 0 ? 'btn-gold text-dark' : 'btn-outline-light'
               }`}
+              style={{ borderRadius: '12px' }}
             >
-              <FiLayers size={15} />
+              <Layers size={15} />
               <span>Review & Approvals</span>
               {totalPending > 0 && (
                 <span className="badge bg-danger rounded-pill px-2 py-0.5" style={{ fontSize: '0.72rem' }}>
@@ -323,9 +357,10 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
             <button
               onClick={handleRunTests}
               disabled={runningTests}
-              className="btn btn-sm btn-outline-info rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 text-info"
+              className="btn btn-sm btn-outline-light px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2"
+              style={{ borderRadius: '12px', borderColor: 'rgba(255, 255, 255, 0.3)' }}
             >
-              <FiCheckCircle size={15} />
+              <CheckCircle2 size={15} className="text-accent" />
               <span>{runningTests ? 'Running 10 Scenarios...' : 'Run 10-Scenario Test Suite'}</span>
             </button>
           </div>
@@ -333,9 +368,12 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
 
         {/* Dynamic Status / Progress Feedback */}
         {feedback && (
-          <div className={`alert alert-${feedback.type} py-2.5 px-3 rounded-3 mt-3 mb-0 small d-flex align-items-center justify-content-between`}>
+          <div
+            className={`alert alert-${feedback.type} py-2.5 px-3 mt-3 mb-0 small d-flex align-items-center justify-content-between`}
+            style={{ borderRadius: '12px' }}
+          >
             <span>{feedback.msg}</span>
-            <button onClick={() => setFeedback(null)} className="btn-close btn-close-white small ms-2" />
+            <button onClick={() => setFeedback(null)} className="btn-close small ms-2" />
           </div>
         )}
       </div>
@@ -345,24 +383,27 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
         <div
           className="modal fade show d-block"
           tabIndex="-1"
-          style={{ backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1055 }}
+          style={{ backgroundColor: 'rgba(20, 33, 61, 0.65)', zIndex: 1055 }}
         >
           <div className="modal-dialog modal-xl modal-dialog-scrollable">
-            <div className="modal-content border-0 shadow-lg rounded-4">
-              <div className="modal-header border-bottom px-4 py-3 bg-light">
+            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '12px', backgroundColor: 'var(--bg-card)' }}>
+              <div className="modal-header border-bottom px-4 py-3" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
                 <div className="d-flex align-items-center gap-2">
-                  <FiLayers className="text-primary" size={20} />
-                  <h5 className="modal-title fw-bold">Admin Content Approval Workflow: {topic.title}</h5>
+                  <Layers className="text-accent" size={20} />
+                  <h5 className="modal-title fw-bold" style={{ color: 'var(--text-primary)' }}>
+                    Admin Content Approval Workflow: {topic.title}
+                  </h5>
                 </div>
                 <button type="button" className="btn-close" onClick={() => setShowReviewModal(false)} />
               </div>
 
               <div className="modal-body p-4">
-                <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+                <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3" style={{ borderColor: 'var(--border-color)' }}>
                   <ul className="nav nav-pills gap-2">
                     <li className="nav-item">
                       <button
-                        className={`nav-link rounded-pill px-3 py-1.5 small fw-semibold ${reviewTab === 'questions' ? 'active' : ''}`}
+                        className={`nav-link px-3 py-1.5 small fw-semibold ${reviewTab === 'questions' ? 'btn-navy text-white' : 'btn-outline-secondary'}`}
+                        style={{ borderRadius: '12px' }}
                         onClick={() => setReviewTab('questions')}
                       >
                         Pending Questions ({pendingQuestions.length})
@@ -370,7 +411,8 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                     </li>
                     <li className="nav-item">
                       <button
-                        className={`nav-link rounded-pill px-3 py-1.5 small fw-semibold ${reviewTab === 'quizzes' ? 'active' : ''}`}
+                        className={`nav-link px-3 py-1.5 small fw-semibold ${reviewTab === 'quizzes' ? 'btn-navy text-white' : 'btn-outline-secondary'}`}
+                        style={{ borderRadius: '12px' }}
                         onClick={() => setReviewTab('quizzes')}
                       >
                         Pending Quizzes ({pendingQuizzes.length})
@@ -382,9 +424,10 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                     <button
                       onClick={handleBulkApprove}
                       disabled={reviewActionLoading}
-                      className="btn btn-sm btn-success rounded-3 px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm"
+                      className="btn btn-sm btn-success px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm text-white"
+                      style={{ borderRadius: '12px', backgroundColor: '#2E8B57' }}
                     >
-                      <FiCheck size={16} /> Bulk Approve All
+                      <Check size={16} /> Bulk Approve All
                     </button>
                   )}
                 </div>
@@ -394,26 +437,34 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                   <div>
                     {pendingQuestions.length === 0 ? (
                       <div className="text-center py-5 text-secondary">
-                        <FiCheckCircle size={40} className="text-success mb-2" />
-                        <p className="fw-semibold mb-0">No questions awaiting review.</p>
+                        <CheckCircle2 size={40} className="text-success mb-2" />
+                        <p className="fw-semibold mb-0" style={{ color: 'var(--text-primary)' }}>No questions awaiting review.</p>
                         <small>All generated questions have been approved or rejected.</small>
                       </div>
                     ) : (
                       <div className="d-flex flex-column gap-3">
                         {pendingQuestions.map((q, idx) => (
-                          <div key={q.id} className="p-3.5 rounded-3 border bg-white shadow-sm">
+                          <div
+                            key={q.id}
+                            className="p-3.5 border shadow-sm"
+                            style={{
+                              borderRadius: '12px',
+                              backgroundColor: 'var(--bg-card)',
+                              borderColor: 'var(--border-color)'
+                            }}
+                          >
                             <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
                               <div>
                                 <div className="d-flex align-items-center gap-2 mb-1">
-                                  <span className="badge bg-secondary small">{q.difficulty}</span>
+                                  <span className="badge rounded-pill bg-secondary small">{q.difficulty}</span>
                                   {q.sourceReference && (
-                                    <span className="badge bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25 small">
+                                    <span className="badge rounded-pill bg-light text-secondary border small">
                                       Source: {q.sourceReference}
                                     </span>
                                   )}
-                                  <span className="badge bg-warning text-dark small">PENDING_REVIEW</span>
+                                  <span className="badge-gold">PENDING_REVIEW</span>
                                 </div>
-                                <h6 className="fw-bold mb-1 text-dark">
+                                <h6 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>
                                   {idx + 1}. {q.question}
                                 </h6>
                               </div>
@@ -421,20 +472,29 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                                 <button
                                   onClick={() => handleApproveQuestion(q.id)}
                                   disabled={reviewActionLoading}
-                                  className="btn btn-sm btn-outline-success rounded-3 px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  className="btn btn-sm btn-outline-success px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  style={{ borderRadius: '12px' }}
                                 >
-                                  <FiCheck size={14} /> Approve
+                                  <Check size={14} /> Approve
                                 </button>
                                 <button
                                   onClick={() => handleRejectQuestion(q.id)}
                                   disabled={reviewActionLoading}
-                                  className="btn btn-sm btn-outline-danger rounded-3 px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  className="btn btn-sm btn-outline-danger px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  style={{ borderRadius: '12px' }}
                                 >
-                                  <FiX size={14} /> Reject
+                                  <X size={14} /> Reject
                                 </button>
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-2 bg-light border small text-secondary">
+                            <div
+                              className="p-2.5 border small text-secondary"
+                              style={{
+                                borderRadius: '12px',
+                                backgroundColor: 'var(--bg-secondary)',
+                                borderColor: 'var(--border-color)'
+                              }}
+                            >
                               <strong>Answer:</strong> {q.simpleAnswer}
                             </div>
                           </div>
@@ -449,25 +509,33 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                   <div>
                     {pendingQuizzes.length === 0 ? (
                       <div className="text-center py-5 text-secondary">
-                        <FiCheckCircle size={40} className="text-success mb-2" />
-                        <p className="fw-semibold mb-0">No quiz questions awaiting review.</p>
+                        <CheckCircle2 size={40} className="text-success mb-2" />
+                        <p className="fw-semibold mb-0" style={{ color: 'var(--text-primary)' }}>No quiz questions awaiting review.</p>
                       </div>
                     ) : (
                       <div className="d-flex flex-column gap-3">
                         {pendingQuizzes.map((qz, idx) => (
-                          <div key={qz.id} className="p-3.5 rounded-3 border bg-white shadow-sm">
+                          <div
+                            key={qz.id}
+                            className="p-3.5 border shadow-sm"
+                            style={{
+                              borderRadius: '12px',
+                              backgroundColor: 'var(--bg-card)',
+                              borderColor: 'var(--border-color)'
+                            }}
+                          >
                             <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
                               <div>
                                 <div className="d-flex align-items-center gap-2 mb-1">
-                                  <span className="badge bg-secondary small">{qz.difficulty}</span>
+                                  <span className="badge rounded-pill bg-secondary small">{qz.difficulty}</span>
                                   {qz.sourceReference && (
-                                    <span className="badge bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25 small">
+                                    <span className="badge rounded-pill bg-light text-secondary border small">
                                       Source: {qz.sourceReference}
                                     </span>
                                   )}
-                                  <span className="badge bg-warning text-dark small">PENDING_REVIEW</span>
+                                  <span className="badge-gold">PENDING_REVIEW</span>
                                 </div>
-                                <h6 className="fw-bold mb-2 text-dark">
+                                <h6 className="fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>
                                   {idx + 1}. {qz.questionText}
                                 </h6>
                               </div>
@@ -475,16 +543,18 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                                 <button
                                   onClick={() => handleApproveQuiz(qz.id)}
                                   disabled={reviewActionLoading}
-                                  className="btn btn-sm btn-outline-success rounded-3 px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  className="btn btn-sm btn-outline-success px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  style={{ borderRadius: '12px' }}
                                 >
-                                  <FiCheck size={14} /> Approve
+                                  <Check size={14} /> Approve
                                 </button>
                                 <button
                                   onClick={() => handleRejectQuiz(qz.id)}
                                   disabled={reviewActionLoading}
-                                  className="btn btn-sm btn-outline-danger rounded-3 px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  className="btn btn-sm btn-outline-danger px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                                  style={{ borderRadius: '12px' }}
                                 >
-                                  <FiX size={14} /> Reject
+                                  <X size={14} /> Reject
                                 </button>
                               </div>
                             </div>
@@ -493,19 +563,32 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                               {qz.options?.map((opt) => (
                                 <div key={opt.id || opt.optionLabel} className="col-12 col-md-6">
                                   <div
-                                    className={`p-2 rounded-2 border small ${
-                                      opt.isCorrect ? 'bg-success bg-opacity-10 border-success text-success fw-bold' : 'bg-light'
+                                    className={`p-2 border small ${
+                                      opt.isCorrect ? 'border-success fw-bold' : ''
                                     }`}
+                                    style={{
+                                      borderRadius: '12px',
+                                      backgroundColor: opt.isCorrect ? 'rgba(46, 139, 87, 0.1)' : 'var(--bg-secondary)',
+                                      color: opt.isCorrect ? '#2E8B57' : 'var(--text-primary)',
+                                      borderColor: opt.isCorrect ? '#2E8B57' : 'var(--border-color)'
+                                    }}
                                   >
                                     <span className="me-2 fw-bold">{opt.optionLabel}.</span>
                                     {opt.optionText}
-                                    {opt.isCorrect && <span className="ms-2 badge bg-success">Correct</span>}
+                                    {opt.isCorrect && <span className="ms-2 badge badge-completed text-white">Correct</span>}
                                   </div>
                                 </div>
                               ))}
                             </div>
 
-                            <div className="p-2 rounded-2 bg-light border small text-muted">
+                            <div
+                              className="p-2 rounded-2 border small text-muted"
+                              style={{
+                                borderRadius: '12px',
+                                backgroundColor: 'var(--bg-secondary)',
+                                borderColor: 'var(--border-color)'
+                              }}
+                            >
                               <strong>Explanation:</strong> {qz.explanation}
                             </div>
                           </div>
@@ -516,8 +599,8 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                 )}
               </div>
 
-              <div className="modal-footer border-top px-4 py-3 bg-light">
-                <button type="button" className="btn btn-secondary rounded-3 px-4" onClick={() => setShowReviewModal(false)}>
+              <div className="modal-footer border-top px-4 py-3" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                <button type="button" className="btn btn-navy px-4" style={{ borderRadius: '12px' }} onClick={() => setShowReviewModal(false)}>
                   Close
                 </button>
               </div>
@@ -531,13 +614,19 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
         <div
           className="modal fade show d-block"
           tabIndex="-1"
-          style={{ backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1060 }}
+          style={{ backgroundColor: 'rgba(20, 33, 61, 0.65)', zIndex: 1060 }}
         >
           <div className="modal-dialog modal-lg modal-dialog-scrollable">
-            <div className="modal-content border-0 shadow-lg rounded-4">
-              <div className="modal-header border-bottom px-4 py-3 bg-dark text-white">
+            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '12px', backgroundColor: 'var(--bg-card)' }}>
+              <div
+                className="modal-header border-bottom px-4 py-3 text-white"
+                style={{
+                  background: 'linear-gradient(135deg, #14213D 0%, #1D3557 100%)',
+                  borderColor: 'rgba(255, 255, 255, 0.1)'
+                }}
+              >
                 <div className="d-flex align-items-center gap-2">
-                  <FiCheckCircle className="text-info" size={20} />
+                  <CheckCircle2 className="text-accent" size={20} />
                   <h5 className="modal-title fw-bold text-white">RAG Pilot 10-Point Verification Suite</h5>
                 </div>
                 <button type="button" className="btn-close btn-close-white" onClick={() => setShowTestModal(false)} />
@@ -546,44 +635,71 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
               <div className="modal-body p-4">
                 {runningTests ? (
                   <div className="text-center py-5">
-                    <div className="spinner-border text-primary mb-3" style={{ width: '3rem', height: '3rem' }} />
-                    <h6 className="fw-bold">Executing 10 Verification Scenarios on {topic.title}...</h6>
+                    <div className="spinner-border mb-3" style={{ width: '3rem', height: '3rem', color: 'var(--color-primary)' }} />
+                    <h6 className="fw-bold" style={{ color: 'var(--text-primary)' }}>Executing 10 Verification Scenarios on {topic.title}...</h6>
                     <p className="text-secondary small mb-0">Testing notes retrieval, topic isolation, duplicate checks, quiz correctness, and resilience.</p>
                   </div>
                 ) : testReport ? (
                   <div>
-                    <div className="d-flex align-items-center justify-content-between p-3 rounded-3 mb-4 border" style={{ backgroundColor: testReport.allPassed ? '#ecfdf5' : '#fef2f2', borderColor: testReport.allPassed ? '#10b981' : '#ef4444' }}>
+                    <div
+                      className="d-flex align-items-center justify-content-between p-3 mb-4 border"
+                      style={{
+                        borderRadius: '12px',
+                        backgroundColor: testReport.allPassed ? 'rgba(46, 139, 87, 0.1)' : 'rgba(220, 83, 83, 0.1)',
+                        borderColor: testReport.allPassed ? '#2E8B57' : '#DC5353'
+                      }}
+                    >
                       <div className="d-flex align-items-center gap-2">
                         {testReport.allPassed ? (
-                          <FiCheckCircle size={28} className="text-success" />
+                          <CheckCircle2 size={28} className="text-success" />
                         ) : (
-                          <FiAlertTriangle size={28} className="text-danger" />
+                          <AlertTriangle size={28} className="text-danger" />
                         )}
                         <div>
-                          <h6 className="fw-bold mb-0 text-dark">
+                          <h6 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>
                             {testReport.allPassed ? 'All 10 Verification Scenarios Passed Successfully!' : 'Some Scenarios Failed'}
                           </h6>
                           <small className="text-muted">Target Topic: {testReport.topicTitle} (ID: {testReport.topicId})</small>
                         </div>
                       </div>
-                      <span className={`badge ${testReport.allPassed ? 'bg-success' : 'bg-danger'} px-3 py-2 fs-6`}>
+                      <span
+                        className="badge px-3 py-2 fs-6 text-white"
+                        style={{
+                          borderRadius: '12px',
+                          backgroundColor: testReport.allPassed ? '#2E8B57' : '#DC5353'
+                        }}
+                      >
                         {testReport.passedScenarios}/{testReport.totalScenarios} Passed
                       </span>
                     </div>
 
                     <div className="d-flex flex-column gap-2.5">
                       {testReport.results?.map((sc) => (
-                        <div key={sc.scenarioNumber} className="p-3 rounded-3 border bg-white shadow-sm">
+                        <div
+                          key={sc.scenarioNumber}
+                          className="p-3 border shadow-sm"
+                          style={{
+                            borderRadius: '12px',
+                            backgroundColor: 'var(--bg-card)',
+                            borderColor: 'var(--border-color)'
+                          }}
+                        >
                           <div className="d-flex align-items-center justify-content-between mb-1">
-                            <span className="fw-bold small text-dark d-flex align-items-center gap-2">
+                            <span className="fw-bold small d-flex align-items-center gap-2" style={{ color: 'var(--text-primary)' }}>
                               {sc.passed ? (
-                                <FiCheckCircle className="text-success" size={16} />
+                                <CheckCircle2 size={16} style={{ color: '#2E8B57' }} />
                               ) : (
-                                <FiXCircle className="text-danger" size={16} />
+                                <XCircle size={16} style={{ color: '#DC5353' }} />
                               )}
                               Scenario {sc.scenarioNumber}: {sc.scenarioName}
                             </span>
-                            <span className={`badge ${sc.passed ? 'bg-success' : 'bg-danger'} small`}>
+                            <span
+                              className="badge px-2 py-1 small text-white"
+                              style={{
+                                borderRadius: '12px',
+                                backgroundColor: sc.passed ? '#2E8B57' : '#DC5353'
+                              }}
+                            >
                               {sc.passed ? 'PASSED' : 'FAILED'}
                             </span>
                           </div>
@@ -597,8 +713,8 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
                 ) : null}
               </div>
 
-              <div className="modal-footer border-top px-4 py-3 bg-light">
-                <button type="button" className="btn btn-secondary rounded-3 px-4" onClick={() => setShowTestModal(false)}>
+              <div className="modal-footer border-top px-4 py-3" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                <button type="button" className="btn btn-navy px-4" style={{ borderRadius: '12px' }} onClick={() => setShowTestModal(false)}>
                   Close
                 </button>
               </div>
@@ -609,4 +725,3 @@ export default function TopicRagAdminBar({ topic, subject, onContentUpdated }) {
     </div>
   );
 }
-

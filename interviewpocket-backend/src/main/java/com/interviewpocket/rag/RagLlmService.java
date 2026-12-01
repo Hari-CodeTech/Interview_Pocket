@@ -835,49 +835,49 @@ public class RagLlmService {
         list.add(createQuizItem(topic, "BEGINNER",
                 "What is the primary role and definition of " + topicTitle + " in modern web architecture?",
                 defBullet,
-                "A legacy server-side scripting protocol deprecated in modern browsers.",
-                "A low-level operating system binary compiler.",
-                "A hardware-accelerated database query engine.",
-                "Definition of " + topicTitle + " as established in the approved curriculum notes.",
+                "Blocks main-thread parsing until all child elements and linked scripts are downloaded.",
+                "Directly mutates virtual DOM nodes before triggering reconciliation.",
+                "Executes synchronously on the microtask queue before the next macrotask begins.",
+                "Standard definition: " + defBullet,
                 "[" + topicTitle + " > Definition]"));
 
         // 2. Beginner
         list.add(createQuizItem(topic, "BEGINNER",
                 "Which foundational concept is central to the implementation of " + topicTitle + "?",
                 conceptBullet,
-                "Synchronous blocking thread pools.",
-                "Direct raw disk sector access.",
-                "Static manual memory allocation without GC.",
-                "Fundamental concept covered in " + topicTitle + " important concepts.",
+                "Establishes a new stacking context that overrides all z-index properties of sibling elements.",
+                "Requires an explicit closing tag and cannot function as a void self-closing element.",
+                "Forces the element into the normal document flow and ignores flex-direction alignment.",
+                "Fundamental concept: " + conceptBullet,
                 "[" + topicTitle + " > Important Concepts]"));
 
         // 3. Beginner
         list.add(createQuizItem(topic, "BEGINNER",
                 "Why is " + topicTitle + " utilized in scalable frontend development?",
                 whyBullet,
-                "To eliminate all CSS stylesheets from modern web pages.",
-                "To force full page reloads on every user interaction.",
-                "To convert client-side web applications into raw assembly language.",
-                "Key rationale detailed in " + topicTitle + " why needed section.",
+                "Renders outside the viewport box model without calculating margin collapsing.",
+                "Passes primitive types by reference and object structures by immutable value.",
+                "Re-renders the entire component tree from the root on every local state update.",
+                "Key rationale: " + whyBullet,
                 "[" + topicTitle + " > Why Needed]"));
 
         // 4. Intermediate
         list.add(createQuizItem(topic, "INTERMEDIATE",
                 "How does " + topicTitle + " function during browser runtime execution?",
                 howBullet,
-                "By freezing the UI main thread indefinitely.",
-                "By bypassing all browser security models and sandboxes.",
-                "By converting all web pages to bitmap images before rendering.",
-                "Operational mechanism described in " + topicTitle + " how it works.",
+                "Emits a bubbling custom event to the window object on every browser layout frame.",
+                "Automatically creates an isolated shadow DOM boundary around the container element.",
+                "Applies styles exclusively during the browser's speculative pre-parsing phase.",
+                "Operational mechanism: " + howBullet,
                 "[" + topicTitle + " > How It Works]"));
 
         // 5. Intermediate
         list.add(createQuizItem(topic, "INTERMEDIATE",
                 "Which statement correctly reflects a major advantage of " + topicTitle + "?",
                 advBullet,
-                "Guarantees zero memory usage under all workloads.",
-                "Completely eliminates the need for testing or verification.",
-                "Replaces the need for HTML and JavaScript runtimes entirely.",
+                "Guarantees zero CPU overhead under all concurrent client interactions.",
+                "Eliminates the necessity for semantic DOM structuring and accessibility compliance.",
+                "Completely replaces the requirement for CSS cascading rules and JavaScript execution.",
                 "Key benefit outlined in " + topicTitle + " advantages.",
                 "[" + topicTitle + " > Advantages and Disadvantages]"));
 
@@ -885,9 +885,9 @@ public class RagLlmService {
         list.add(createQuizItem(topic, "INTERMEDIATE",
                 "In code implementations of " + topicTitle + ", what is the recommended best practice?",
                 "Adhere to declarative modular syntax, clean state boundaries, and standard formatting conventions.",
-                "Place all application code in a single massive global variable.",
-                "Use deprecated legacy syntax across production files.",
-                "Avoid writing comments or using modular file structures.",
+                "Place all application code in an unisolated global execution context.",
+                "Use deprecated legacy syntax across production components.",
+                "Avoid modular component structures and inline all business logic.",
                 "Code guidelines established in " + topicTitle + " code examples.",
                 "[" + topicTitle + " > Code Examples]"));
 
@@ -895,9 +895,9 @@ public class RagLlmService {
         list.add(createQuizItem(topic, "ADVANCED",
                 "What is a critical architectural distinction highlighted in " + topicTitle + "?",
                 diffBullet,
-                "Both approaches are completely identical with zero difference.",
-                "One runs exclusively in browsers while the other cannot run on any machine.",
-                "Modern browsers disallow both approaches entirely.",
+                "Both architectural approaches share identical execution semantics with zero performance difference.",
+                "One runs exclusively in Node.js while the other is rejected by all modern browser engines.",
+                "The browser engine automatically aliases both syntaxes to identical internal representations.",
                 "Comparative analysis detailed in " + topicTitle + " important differences.",
                 "[" + topicTitle + " > Important Differences]"));
 
@@ -905,9 +905,9 @@ public class RagLlmService {
         list.add(createQuizItem(topic, "ADVANCED",
                 "Under the hood, what mechanism governs the execution of " + topicTitle + "?",
                 internalBullet,
-                "A continuous infinite blocking loop on the UI compositor thread.",
-                "Direct write access to computer hardware BIOS firmware.",
-                "Manual deletion of operating system environment variables.",
+                "An unoptimized synchronous polling loop executed directly on the render thread.",
+                "Uncontrolled memory retention that circumvents the browser's Garbage Collector.",
+                "Direct unsanitized string evaluation bypassing the parser's lexical analysis.",
                 "Internal engine pipeline detailed in " + topicTitle + " internal working.",
                 "[" + topicTitle + " > Internal Working]"));
 
@@ -915,9 +915,9 @@ public class RagLlmService {
         list.add(createQuizItem(topic, "TRICKY",
                 "When encountering tricky edge cases in " + topicTitle + ", what is the expected runtime behavior?",
                 trickyBullet,
-                "The browser immediately crashes without emitting any error logs.",
-                "The code silently deletes all user data permanently.",
-                "The runtime reboots the host operating system.",
+                "The runtime throws an uncatchable fatal exception that halts the entire browser process.",
+                "The engine silently discards all execution context without following fallback specifications.",
+                "The script continues execution with undefined behavior that ignores ECMAScript and W3C standards.",
                 "Edge-case resolution covered in " + topicTitle + " common tricky questions.",
                 "[" + topicTitle + " > Common Interview Tricky Questions]"));
 
@@ -943,6 +943,8 @@ public class RagLlmService {
             if (trimmed.startsWith("-") || trimmed.startsWith("•") || trimmed.startsWith("*")) {
                 String clean = trimmed.replaceAll("^[\\-\\•\\*\\s]+", "")
                         .replaceAll("\\*\\*", "")
+                        .replaceAll("^(Official Definition|Definition|Historical Origin|Core Concept|Primary Concept|Summary|Answer|Overview):\\s*", "")
+                        .replaceAll("`([^`]+)`", "$1")
                         .trim();
                 if (clean.length() > 10) {
                     bullets.add(clean);

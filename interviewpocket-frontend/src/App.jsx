@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/common/Navbar';
@@ -14,6 +14,10 @@ import CoreJavaPage from './pages/CoreJavaPage';
 import SubjectsPage from './pages/SubjectsPage';
 import SubjectDetailPage from './pages/SubjectDetailPage';
 import TopicDetailPage from './pages/TopicDetailPage';
+import GoogleAuthPopupPage from './pages/GoogleAuthPopupPage';
+import MockInterviewConfigPage from './pages/MockInterviewConfigPage';
+import VirtualInterviewRoomPage from './pages/VirtualInterviewRoomPage';
+import MockInterviewReportPage from './pages/MockInterviewReportPage';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -33,11 +37,11 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="container py-5 text-center">
-          <div className="p-5 mx-auto rounded-4 border shadow-sm" style={{ maxWidth: '600px', backgroundColor: '#ffffff' }}>
+          <div className="p-5 mx-auto border shadow-sm" style={{ maxWidth: '600px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', borderColor: 'var(--border-color)' }}>
             <div className="fs-1 text-danger mb-3">⚠️</div>
-            <h3 className="fw-bold mb-2 text-dark">Something went wrong</h3>
+            <h3 className="fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>Something went wrong</h3>
             <p className="text-secondary mb-3">{this.state.error?.message || 'An unexpected rendering error occurred.'}</p>
-            <button className="btn btn-primary" onClick={() => window.location.reload()}>
+            <button className="btn btn-navy" style={{ borderRadius: '12px' }} onClick={() => window.location.reload()}>
               Reload InterviewPocket
             </button>
           </div>
@@ -48,20 +52,28 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-function App() {
+function AppContent() {
+  const location = useLocation();
+  const isPopup = location.pathname === '/google-auth-popup';
+
+  if (isPopup) {
+    return (
+      <Routes>
+        <Route path="/google-auth-popup" element={<GoogleAuthPopupPage />} />
+      </Routes>
+    );
+  }
+
   return (
-    <ErrorBoundary>
-      <ThemeProvider>
-        <AuthProvider>
-          <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-primary)' }}>
-            <Navbar />
-            <main className="flex-grow-1">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signin" element={<Navigate to="/login" replace />} />
-                <Route path="/register" element={<RegisterPage />} />
+    <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-main)' }}>
+      <Navbar />
+      <main className="flex-grow-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signin" element={<Navigate to="/login" replace />} />
+          <Route path="/register" element={<RegisterPage />} />
                 
                 {/* Protected Routes */}
                 <Route
@@ -121,11 +133,46 @@ function App() {
                   }
                 />
 
+                {/* Virtual Mock Interview Routes */}
+                <Route
+                  path="/mock-interview"
+                  element={
+                    <ProtectedRoute>
+                      <MockInterviewConfigPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/mock-interview/room/:id"
+                  element={
+                    <ProtectedRoute>
+                      <VirtualInterviewRoomPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/mock-interview/report/:id"
+                  element={
+                    <ProtectedRoute>
+                      <MockInterviewReportPage />
+                    </ProtectedRoute>
+                  }
+                />
+
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
             <Footer />
           </div>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppContent />
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

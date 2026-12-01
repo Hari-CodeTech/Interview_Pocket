@@ -2,20 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getSubjectsApi } from '../services/subjectService';
+import { getInterviewAnalyticsApi } from '../services/mockInterviewService';
 import {
-  FiBookOpen,
-  FiAward,
-  FiCheckCircle,
-  FiClock,
-  FiTrendingUp,
-  FiZap,
-  FiArrowRight,
-  FiSearch,
-  FiCode,
-  FiRotateCcw,
-  FiLayers,
-  FiCompass
-} from 'react-icons/fi';
+  BookOpen,
+  Award,
+  CheckCircle2,
+  Clock,
+  TrendingUp,
+  Zap,
+  ArrowRight,
+  Search,
+  Code2,
+  RotateCcw,
+  Layers,
+  Sparkles,
+  Video
+} from 'lucide-react';
 import { FaJava, FaHtml5, FaReact, FaDatabase, FaBrain } from 'react-icons/fa';
 import { SiSpringboot } from 'react-icons/si';
 
@@ -25,6 +27,7 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [memoryTrickIdx, setMemoryTrickIdx] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [mockAnalytics, setMockAnalytics] = useState(null);
 
   // Compute actual completed topics from localStorage
   const completedCount = (() => {
@@ -66,78 +69,84 @@ export default function DashboardPage() {
     }
   ];
 
-  // Map icon and color to subjects with authentic metadata
   const getSubjectMeta = (slug) => {
     switch (slug) {
       case 'core-java':
         return {
-          icon: <FaJava size={28} />,
-          color: '#f89820',
-          bg: 'rgba(248, 152, 32, 0.1)',
-          topicsText: '130 Topics (18 Modules)',
+          icon: <FaJava size={26} />,
+          color: '#14213D',
+          badgeColor: '#D4A017',
+          topicsText: '130 Topics • 18 Modules',
           progress: overallMasteryPct,
           isReady: true,
-          badge: 'Complete Curriculum'
+          badge: 'Active Curriculum',
+          actionText: 'Explore 18 Modules'
         };
       case 'frontend':
         return {
-          icon: <FaHtml5 size={28} />,
-          color: '#e34f26',
-          bg: 'rgba(227, 79, 38, 0.1)',
+          icon: <FaHtml5 size={26} />,
+          color: '#14213D',
+          badgeColor: '#D4A017',
           topicsText: '22 Topics • 4 Modules',
-          progress: 5,
+          progress: 10,
           isReady: true,
-          badge: 'Active Curriculum'
+          badge: 'Active Curriculum',
+          actionText: 'Explore 22 Topics'
         };
       case 'react':
         return {
-          icon: <FaReact size={28} />,
-          color: '#61dafb',
-          bg: 'rgba(97, 218, 251, 0.1)',
+          icon: <FaReact size={26} />,
+          color: '#1D3557',
+          badgeColor: '#64748B',
           topicsText: 'Curriculum in Prep',
           progress: 0,
           isReady: false,
-          badge: 'Coming Soon'
+          badge: 'Coming Soon',
+          actionText: 'Coming Soon'
         };
       case 'advanced-java':
         return {
-          icon: <SiSpringboot size={28} />,
-          color: '#6db33f',
-          bg: 'rgba(109, 179, 63, 0.1)',
+          icon: <SiSpringboot size={26} />,
+          color: '#1D3557',
+          badgeColor: '#64748B',
           topicsText: 'Curriculum in Prep',
           progress: 0,
           isReady: false,
-          badge: 'Coming Soon'
+          badge: 'Coming Soon',
+          actionText: 'Coming Soon'
         };
       case 'mysql':
         return {
-          icon: <FaDatabase size={28} />,
-          color: '#00758f',
-          bg: 'rgba(0, 117, 143, 0.1)',
+          icon: <FaDatabase size={26} />,
+          color: '#1D3557',
+          badgeColor: '#64748B',
           topicsText: 'Curriculum in Prep',
           progress: 0,
           isReady: false,
-          badge: 'Coming Soon'
+          badge: 'Coming Soon',
+          actionText: 'Coming Soon'
         };
       case 'problem-solving':
         return {
-          icon: <FaBrain size={28} />,
-          color: '#8b5cf6',
-          bg: 'rgba(139, 92, 246, 0.1)',
+          icon: <FaBrain size={26} />,
+          color: '#1D3557',
+          badgeColor: '#64748B',
           topicsText: 'Curriculum in Prep',
           progress: 0,
           isReady: false,
-          badge: 'Coming Soon'
+          badge: 'Coming Soon',
+          actionText: 'Coming Soon'
         };
       default:
         return {
-          icon: <FiLayers size={28} />,
-          color: '#0062ff',
-          bg: 'rgba(0, 98, 255, 0.1)',
+          icon: <Layers size={26} />,
+          color: '#14213D',
+          badgeColor: '#64748B',
           topicsText: 'In Development',
           progress: 0,
           isReady: false,
-          badge: 'Coming Soon'
+          badge: 'Coming Soon',
+          actionText: 'Coming Soon'
         };
     }
   };
@@ -146,9 +155,13 @@ export default function DashboardPage() {
     let isMounted = true;
     const fetchSubjects = async () => {
       try {
-        const data = await getSubjectsApi();
+        const [data, analyticsData] = await Promise.all([
+          getSubjectsApi(),
+          getInterviewAnalyticsApi().catch(() => null)
+        ]);
         if (isMounted) {
           setSubjects(data);
+          if (analyticsData) setMockAnalytics(analyticsData);
           setLoading(false);
         }
       } catch (err) {
@@ -167,170 +180,317 @@ export default function DashboardPage() {
 
   return (
     <div className="container py-4 py-lg-5">
-      {/* 1. Welcome Message & Quick Overview */}
+      {/* 1. Executive Welcome Banner (Deep Navy + Royal Gold) */}
       <div
-        className="p-4 p-md-5 rounded-4 border shadow-sm mb-4 position-relative overflow-hidden"
+        className="p-4 p-md-5 mb-4 position-relative overflow-hidden text-white"
         style={{
-          background: 'linear-gradient(135deg, rgba(0, 98, 255, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%)',
-          borderColor: 'rgba(0, 98, 255, 0.2)'
+          backgroundColor: '#14213D',
+          border: '1px solid rgba(212, 160, 23, 0.3)',
+          borderRadius: '12px',
+          boxShadow: 'var(--card-shadow)'
         }}
       >
         <div className="row align-items-center">
           <div className="col-lg-8">
-            <div className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 bg-primary bg-opacity-10 text-primary small fw-semibold">
-              <FiZap size={14} /> Ready for Technical Interviews
+            <div
+              className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+              style={{
+                backgroundColor: 'rgba(212, 160, 23, 0.15)',
+                color: '#D4A017',
+                border: '1px solid rgba(212, 160, 23, 0.4)',
+                fontSize: '0.78rem',
+                fontWeight: 700
+              }}
+            >
+              <Zap size={13} /> TECHNICAL INTERVIEW ENGINE
             </div>
-            <h1 className="fw-bold mb-2" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Welcome back, {user?.fullName || 'Developer'}!
+            <h1 className="fw-bold mb-2 tracking-tight text-white" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.3rem)' }}>
+              Welcome back, {user?.fullName || 'Engineer'}!
             </h1>
-            <p className="text-secondary mb-3 lead fs-6" style={{ maxWidth: '600px' }}>
-              Your technical knowledge, clean notebook explanations, visual concepts, and interview practice questions are primed and ready for revision.
+            <p className="mb-4" style={{ color: '#94A3B8', maxWidth: '580px', fontSize: '0.96rem', lineHeight: 1.6 }}>
+              Your technical knowledge, runtime execution models, code examples, and curated interview questions are primed for revision.
             </p>
 
-            <div className="d-flex flex-wrap gap-2">
+            <div className="d-flex flex-wrap gap-2.5">
               <Link
                 to="/subjects/core-java"
-                className="btn btn-sm text-white px-3 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2 fw-semibold"
-                style={{ backgroundColor: '#0062ff' }}
+                className="btn-gold px-3.5 py-2 shadow-sm"
+                style={{ fontSize: '0.9rem' }}
               >
-                <span>Continue: Core Java (18 Modules)</span>
-                <FiArrowRight size={14} />
+                <span>Continue Core Java (18 Modules)</span>
+                <ArrowRight size={15} />
               </Link>
               <Link
-                to="/subjects"
-                className="btn btn-sm btn-outline-secondary px-3 py-2 rounded-3 fw-medium border"
-                style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+                to="/subjects/frontend"
+                className="btn-royal px-3.5 py-2 shadow-sm"
+                style={{ fontSize: '0.9rem' }}
               >
-                Browse All Subjects
+                <span>Explore Frontend (22 Topics)</span>
+                <BookOpen size={15} />
+              </Link>
+              <Link
+                to="/mock-interview"
+                className="btn btn-outline-light px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                style={{ fontSize: '0.9rem', borderRadius: '12px' }}
+              >
+                <Video size={15} style={{ color: '#D4A017' }} />
+                <span>Virtual Mock Interview</span>
               </Link>
             </div>
           </div>
 
           <div className="col-lg-4 mt-4 mt-lg-0 text-lg-end">
-            <div className="p-3 rounded-3 border d-inline-block text-start w-100" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)', maxWidth: '320px' }}>
+            <div
+              className="p-3.5 border d-inline-block text-start w-100"
+              style={{
+                backgroundColor: '#1D3557',
+                borderColor: 'rgba(212, 160, 23, 0.35)',
+                borderRadius: '12px',
+                maxWidth: '330px'
+              }}
+            >
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="small text-secondary fw-semibold">Core Java Mastery</span>
-                <span className="badge bg-primary bg-opacity-10 text-primary fw-bold">{overallMasteryPct}%</span>
+                <span className="small text-white fw-semibold" style={{ letterSpacing: '0.02em' }}>Core Java Mastery</span>
+                <span className="badge-gold" style={{ fontSize: '0.72rem' }}>{overallMasteryPct}%</span>
               </div>
-              <div className="progress mb-2" style={{ height: '8px' }}>
-                <div className="progress-bar bg-primary" role="progressbar" style={{ width: `${overallMasteryPct}%` }} aria-valuenow={overallMasteryPct} aria-valuemin="0" aria-valuemax="100"></div>
+              <div className="progress-royal-track mb-2" style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}>
+                <div
+                  className="progress-royal-fill"
+                  style={{
+                    width: `${overallMasteryPct}%`,
+                    background: 'linear-gradient(90deg, #D4A017 0%, #F1C40F 100%)'
+                  }}
+                ></div>
               </div>
-              <div className="d-flex justify-content-between text-muted" style={{ fontSize: '0.75rem' }}>
+              <div className="d-flex justify-content-between" style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
                 <span>{completedCount} of 130 Topics Completed</span>
-                <span>18 Modules</span>
+                <span style={{ color: '#D4A017', fontWeight: 600 }}>18 Modules</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. Key Metrics Row (Dynamic, Authentic Counts) */}
-      <div className="row g-3 mb-5">
+      {/* 2. Key Metrics Row (Navy Blue + Royal Gold Grounding) */}
+      <div className="row g-3 mb-4">
         <div className="col-6 col-md-3">
-          <div className="p-3 rounded-4 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-            <div className="fs-3 fw-bold text-primary mb-1">18</div>
-            <div className="small text-secondary fw-medium">Core Java Modules</div>
+          <div
+            className="p-3.5 border shadow-sm text-center"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
+            <div className="fs-3 fw-bold mb-1" style={{ color: '#14213D' }}>18</div>
+            <div className="small fw-semibold" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+              Core Java Modules
+            </div>
           </div>
         </div>
         <div className="col-6 col-md-3">
-          <div className="p-3 rounded-4 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-            <div className="fs-3 fw-bold text-success mb-1">130</div>
-            <div className="small text-secondary fw-medium">In-Depth Topics</div>
+          <div
+            className="p-3.5 border shadow-sm text-center"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
+            <div className="fs-3 fw-bold mb-1" style={{ color: '#2E8B57' }}>152</div>
+            <div className="small fw-semibold" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+              In-Depth Topics
+            </div>
           </div>
         </div>
         <div className="col-6 col-md-3">
-          <div className="p-3 rounded-4 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-            <div className="fs-3 fw-bold text-warning mb-1">390</div>
-            <div className="small text-secondary fw-medium">Curated Interview Q&As</div>
+          <div
+            className="p-3.5 border shadow-sm text-center"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
+            <div className="fs-3 fw-bold mb-1" style={{ color: '#D4A017' }}>608</div>
+            <div className="small fw-semibold" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+              Curated Interview Q&As
+            </div>
           </div>
         </div>
         <div className="col-6 col-md-3">
-          <div className="p-3 rounded-4 border shadow-sm text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-            <div className="fs-3 fw-bold text-info mb-1">260</div>
-            <div className="small text-secondary fw-medium">Practice MCQs</div>
+          <div
+            className="p-3.5 border shadow-sm text-center"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
+            <div className="fs-3 fw-bold mb-1" style={{ color: '#1D3557' }}>304</div>
+            <div className="small fw-semibold" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+              Verified Practice MCQs
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Quick Revision Flashcards & Daily Challenge */}
+      {/* 2b. Virtual Mock Interview Performance Strip */}
+      <div
+        className="p-4 border shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-color)',
+          borderRadius: '12px'
+        }}
+      >
+        <div className="d-flex align-items-center gap-3">
+          <div
+            className="d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm"
+            style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: '12px',
+              backgroundColor: '#14213D',
+              color: '#D4A017',
+              border: '1px solid rgba(212, 160, 23, 0.35)'
+            }}
+          >
+            <Video size={22} />
+          </div>
+          <div>
+            <h6 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>
+              Virtual Mock Interview Analytics
+            </h6>
+            <div className="small text-secondary">
+              {mockAnalytics && mockAnalytics.totalInterviews > 0
+                ? `${mockAnalytics.completedInterviews} completed • Avg Overall: ${mockAnalytics.averageOverallScore}% (Technical: ${mockAnalytics.averageTechnicalScore}% | Communication: ${mockAnalytics.averageCommunicationScore}%)`
+                : 'Practice face-to-face technical interviews with webcam, voice input, and detailed evaluations.'}
+            </div>
+          </div>
+        </div>
+        <Link
+          to="/mock-interview"
+          className="btn btn-navy px-3.5 py-2 fw-semibold d-inline-flex align-items-center gap-2 text-white"
+          style={{ borderRadius: '12px', fontSize: '0.88rem' }}
+        >
+          <span>{mockAnalytics?.totalInterviews > 0 ? 'View History & Start New' : 'Launch Mock Interview'}</span>
+          <ArrowRight size={15} style={{ color: '#D4A017' }} />
+        </Link>
+      </div>
+
+      {/* 3. Quick Revision Flashcard & Featured Problem */}
       <div className="row g-4 mb-5">
         {/* Flashcard / Memory Trick */}
         <div className="col-lg-7">
-          <div className="p-4 rounded-4 border shadow-sm h-100" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
+          <div
+            className="p-4 border shadow-sm h-100"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
             <div className="d-flex justify-content-between align-items-center mb-3">
               <div className="d-flex align-items-center gap-2">
-                <div className="rounded-2 p-1 bg-warning bg-opacity-10 text-warning">
-                  <FiRotateCcw size={18} />
+                <div
+                  className="rounded-2 p-1.5 d-flex align-items-center justify-content-center"
+                  style={{ backgroundColor: 'rgba(212, 160, 23, 0.12)', color: '#D4A017' }}
+                >
+                  <RotateCcw size={16} />
                 </div>
-                <h5 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>Quick Revision Flashcard</h5>
+                <h5 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>
+                  Quick Revision Flashcard
+                </h5>
               </div>
               <button
                 type="button"
-                className="btn btn-sm btn-outline-secondary py-1 px-2 rounded-2"
-                style={{ fontSize: '0.8rem' }}
+                className="btn btn-sm btn-outline-navy py-1 px-2.5"
+                style={{ fontSize: '0.78rem' }}
                 onClick={() => setMemoryTrickIdx((prev) => (prev + 1) % memoryTricks.length)}
               >
                 Next Trick ({memoryTrickIdx + 1}/{memoryTricks.length})
               </button>
             </div>
 
-            <div className="p-3 rounded-3 border" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-color)' }}>
-              <div className="badge bg-primary bg-opacity-10 text-primary mb-2" style={{ fontSize: '0.72rem' }}>
+            <div className="callout-gold mb-0">
+              <span className="badge-gold mb-2" style={{ fontSize: '0.7rem' }}>
                 {memoryTricks[memoryTrickIdx].topic}
-              </div>
-              <h6 className="fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              </span>
+              <h6 className="fw-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>
                 {memoryTricks[memoryTrickIdx].title}
               </h6>
-              <p className="small text-secondary mb-0" style={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>
+              <p className="small mb-0" style={{ color: 'var(--text-secondary)', whiteSpace: 'pre-line', lineHeight: 1.6 }}>
                 {memoryTricks[memoryTrickIdx].content}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Daily Coding Challenge Card */}
+        {/* Featured Interview Problem */}
         <div className="col-lg-5">
-          <div className="p-4 rounded-4 border shadow-sm h-100" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-            <div className="d-flex align-items-center gap-2 mb-3">
-              <div className="rounded-2 p-1 bg-primary bg-opacity-10 text-primary">
-                <FiCode size={18} />
+          <div
+            className="p-4 border shadow-sm h-100 d-flex flex-column justify-content-between"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-color)',
+              borderRadius: '12px'
+            }}
+          >
+            <div>
+              <div className="d-flex align-items-center gap-2 mb-3">
+                <div
+                  className="rounded-2 p-1.5 d-flex align-items-center justify-content-center"
+                  style={{ backgroundColor: 'rgba(20, 33, 61, 0.08)', color: '#14213D' }}
+                >
+                  <Code2 size={16} />
+                </div>
+                <h5 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>
+                  Featured Architectural Topic
+                </h5>
               </div>
-              <h5 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>Featured Interview Problem</h5>
-            </div>
 
-            <div className="p-3 rounded-3 border mb-3" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-color)' }}>
-              <div className="d-flex justify-content-between align-items-center mb-1">
-                <span className="badge bg-warning bg-opacity-10 text-warning" style={{ fontSize: '0.72rem' }}>Classic Interview</span>
-                <span className="small text-muted" style={{ fontSize: '0.75rem' }}>Core Java / Collections</span>
+              <div className="p-3 border mb-3" style={{ backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-color)', borderRadius: '12px' }}>
+                <div className="d-flex justify-content-between align-items-center mb-1.5">
+                  <span className="badge-gold" style={{ fontSize: '0.68rem' }}>Senior Trap</span>
+                  <span className="small text-muted" style={{ fontSize: '0.74rem' }}>Core Java / Collections</span>
+                </div>
+                <div className="fw-bold small mb-1" style={{ color: 'var(--text-primary)' }}>
+                  Internal Working of HashMap: Buckets & Treeification
+                </div>
+                <p className="small mb-0" style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.5 }}>
+                  How HashMap achieves O(1) average lookup and switches to Red-Black Trees when collisions exceed 8.
+                </p>
               </div>
-              <div className="fw-bold small mb-1" style={{ color: 'var(--text-primary)' }}>
-                Internal Working of HashMap: Buckets & Treeification
-              </div>
-              <p className="text-secondary small mb-0" style={{ fontSize: '0.8rem' }}>
-                How HashMap achieves O(1) average lookup and switches to Red-Black Trees when collisions exceed 8.
-              </p>
             </div>
 
             <Link
               to="/subjects/core-java/topics/hashmap-internal-working-deepdive"
-              className="btn btn-sm btn-outline-primary w-100 py-2 rounded-3 fw-semibold"
+              className="btn-navy w-100 py-2 text-center"
+              style={{ fontSize: '0.86rem' }}
             >
-              Explore HashMap Deep Dive
+              <span>Explore HashMap Deep Dive</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* 4. Subject Categories Header & Search */}
+      {/* 4. Subject Modules Section */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-          <h3 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>Subject Modules</h3>
-          <p className="text-secondary small mb-0">Select any module to explore structured notes and interview questions</p>
+          <div className="d-flex align-items-center gap-2 mb-1">
+            <h3 className="fw-bold mb-0" style={{ color: 'var(--text-primary)' }}>
+              Subject Curriculums
+            </h3>
+            <span className="badge-navy">Curated</span>
+          </div>
+          <p className="text-secondary small mb-0">Select any subject to explore structured notes and interview questions</p>
         </div>
 
         <div className="input-group" style={{ maxWidth: '300px' }}>
           <span className="input-group-text bg-transparent border-end-0 text-muted" style={{ borderColor: 'var(--border-color)' }}>
-            <FiSearch size={15} />
+            <Search size={15} />
           </span>
           <input
             type="text"
@@ -339,6 +499,7 @@ export default function DashboardPage() {
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
               color: 'var(--text-primary)',
+              borderRadius: '0 12px 12px 0',
               fontSize: '0.875rem'
             }}
             placeholder="Search subjects..."
@@ -351,7 +512,7 @@ export default function DashboardPage() {
       {/* 5. Subject Cards Grid */}
       {loading ? (
         <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
+          <div className="spinner-border" style={{ color: '#14213D' }} role="status">
             <span className="visually-hidden">Loading subjects...</span>
           </div>
         </div>
@@ -362,49 +523,55 @@ export default function DashboardPage() {
             return (
               <div key={sub.id} className="col-md-6 col-lg-4">
                 <div
-                  className="p-4 rounded-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
+                  className="p-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
                   style={{
                     backgroundColor: 'var(--bg-card)',
                     borderColor: 'var(--border-color)',
-                    transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+                    borderRadius: '12px'
                   }}
                 >
                   <div>
                     {/* Header */}
                     <div className="d-flex justify-content-between align-items-center mb-3">
                       <div
-                        className="rounded-3 p-3 d-flex align-items-center justify-content-center"
-                        style={{ backgroundColor: meta.bg, color: meta.color }}
+                        className="d-flex align-items-center justify-content-center shadow-sm"
+                        style={{
+                          width: '48px',
+                          height: '48px',
+                          borderRadius: '12px',
+                          backgroundColor: '#14213D',
+                          color: '#D4A017',
+                          border: '1px solid rgba(212, 160, 23, 0.3)'
+                        }}
                       >
                         {meta.icon}
                       </div>
-                      <span className={`badge rounded-pill small ${meta.isReady ? 'bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25' : 'bg-secondary bg-opacity-10 text-secondary border'}`}>
+                      <span className={meta.isReady ? 'badge-gold' : 'badge-navy'}>
                         {meta.badge}
                       </span>
                     </div>
 
-                    <h4 className="fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+                    <h5 className="fw-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>
                       {sub.name}
-                    </h4>
-                    <p className="text-secondary small mb-3" style={{ lineHeight: 1.6, minHeight: '48px' }}>
+                    </h5>
+                    <div className="small fw-semibold mb-2" style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
+                      {meta.topicsText}
+                    </div>
+                    <p className="text-secondary small mb-3" style={{ lineHeight: 1.6, minHeight: '44px' }}>
                       {sub.description}
                     </p>
 
                     {/* Progress Bar */}
                     <div className="mb-3">
                       <div className="d-flex justify-content-between text-muted mb-1" style={{ fontSize: '0.75rem' }}>
-                        <span>{meta.topicsText}</span>
-                        {meta.isReady && <span>{meta.progress}%</span>}
+                        <span>Progress</span>
+                        {meta.isReady && <span className="fw-bold" style={{ color: '#14213D' }}>{meta.progress}%</span>}
                       </div>
                       {meta.isReady ? (
-                        <div className="progress" style={{ height: '6px' }}>
+                        <div className="progress-royal-track">
                           <div
-                            className="progress-bar"
-                            role="progressbar"
-                            style={{ width: `${meta.progress}%`, backgroundColor: meta.color }}
-                            aria-valuenow={meta.progress}
-                            aria-valuemin="0"
-                            aria-valuemax="100"
+                            className="progress-royal-fill"
+                            style={{ width: `${meta.progress}%` }}
                           ></div>
                         </div>
                       ) : (
@@ -419,17 +586,17 @@ export default function DashboardPage() {
                   {meta.isReady ? (
                     <Link
                       to={`/subjects/${sub.slug}`}
-                      className="btn btn-sm w-100 py-2 rounded-3 text-white fw-semibold d-flex align-items-center justify-content-center gap-2 mt-2"
-                      style={{ backgroundColor: meta.color }}
+                      className="btn-navy w-100 py-2.5 mt-2 text-center"
+                      style={{ fontSize: '0.88rem' }}
                     >
-                      <span>{sub.slug === 'core-java' ? 'Explore 18 Modules' : 'Explore Curriculum'}</span>
-                      <FiArrowRight size={14} />
+                      <span>{meta.actionText}</span>
+                      <ArrowRight size={14} />
                     </Link>
                   ) : (
                     <button
                       disabled
-                      className="btn btn-sm w-100 py-2 rounded-3 btn-outline-secondary d-flex align-items-center justify-content-center gap-2 mt-2 opacity-50"
-                      style={{ cursor: 'not-allowed' }}
+                      className="btn btn-sm w-100 py-2.5 btn-outline-secondary d-flex align-items-center justify-content-center gap-2 mt-2 opacity-50"
+                      style={{ cursor: 'not-allowed', borderRadius: '12px' }}
                     >
                       <span>Coming Soon</span>
                     </button>

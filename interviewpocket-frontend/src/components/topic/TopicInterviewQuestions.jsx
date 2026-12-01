@@ -6,33 +6,31 @@ import {
   getQuestionsByTopicIdApi,
   recordQuestionStatusApi,
   getUserQuestionStatusesApi,
-  updateCardProgressApi,
-  getCardProgressApi
+  updateCardProgressApi
 } from '../../services/subjectService';
 import BulletPointsRenderer from '../common/BulletPointsRenderer';
 import api from '../../services/api';
 import {
-  FiArrowLeft,
-  FiArrowRight,
-  FiCheckCircle,
-  FiCircle,
-  FiEye,
-  FiEyeOff,
-  FiHelpCircle,
-  FiZap,
-  FiBookOpen,
-  FiPlus,
-  FiEdit2,
-  FiTrash2,
-  FiAward,
-  FiStar,
-  FiClock,
-  FiRotateCcw,
-  FiCheck,
-  FiChevronLeft,
-  FiChevronRight
-} from 'react-icons/fi';
-import { FaJava } from 'react-icons/fa';
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  Zap,
+  BookOpen,
+  Plus,
+  Edit2,
+  Trash2,
+  Award,
+  Star,
+  Clock,
+  RotateCcw,
+  Check,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
 
 export default function TopicInterviewQuestions({ topic, subject, allTopics = [] }) {
   const { user } = useAuth();
@@ -43,7 +41,7 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
   const [error, setError] = useState(null);
 
   // Filter state
-  const [activeTab, setActiveTab] = useState('ALL'); // ALL, BEGINNER, INTERMEDIATE, ADVANCED
+  const [activeTab, setActiveTab] = useState('ALL'); // ALL, BEGINNER, INTERMEDIATE, ADVANCED, TRICKY
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
 
@@ -165,7 +163,6 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
       const totalPracticed = questions.filter((q) => updatedMap[q.id]).length;
 
       if (totalPracticed >= Math.ceil(questions.length * 0.8)) {
-        // Mark Questions card completed
         await updateCardProgressApi(userId, topic.id, 'QUESTIONS', true);
       }
     } catch (err) {
@@ -237,7 +234,7 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
     setShowAdminModal(true);
   };
 
-  // Admin: Save Question (Create or Update)
+  // Admin: Save Question
   const handleSaveQuestion = async (e) => {
     e.preventDefault();
     try {
@@ -285,25 +282,58 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
   const getDifficultyBadge = (diff) => {
     switch ((diff || '').toUpperCase()) {
       case 'BEGINNER':
-        return <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 small fw-semibold">Beginner</span>;
+        return (
+          <span
+            className="badge rounded-pill px-2.5 py-1"
+            style={{
+              backgroundColor: 'rgba(29, 53, 87, 0.12)',
+              color: 'var(--color-secondary)',
+              border: '1px solid rgba(29, 53, 87, 0.25)',
+              fontSize: '0.72rem',
+              fontWeight: 600
+            }}
+          >
+            Beginner
+          </span>
+        );
       case 'INTERMEDIATE':
-        return <span className="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 small fw-semibold">Intermediate</span>;
+        return (
+          <span
+            className="badge rounded-pill px-2.5 py-1"
+            style={{
+              backgroundColor: 'rgba(20, 33, 61, 0.1)',
+              color: 'var(--color-primary)',
+              border: '1px solid rgba(20, 33, 61, 0.25)',
+              fontSize: '0.72rem',
+              fontWeight: 600
+            }}
+          >
+            Intermediate
+          </span>
+        );
       case 'ADVANCED':
-        return <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 small fw-semibold">Advanced</span>;
       case 'TRICKY':
-        return <span className="badge bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-30 px-2 py-1 small fw-semibold">Tricky / Edge Case</span>;
+        return (
+          <span className="badge-gold">
+            {diff.toUpperCase() === 'TRICKY' ? 'Tricky / Edge Case' : 'Advanced'}
+          </span>
+        );
       default:
-        return <span className="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 small">General</span>;
+        return (
+          <span className="badge rounded-pill bg-secondary bg-opacity-10 text-secondary border px-2.5 py-1" style={{ fontSize: '0.72rem' }}>
+            General
+          </span>
+        );
     }
   };
 
   if (loading) {
     return (
       <div className="container py-5 text-center">
-        <div className="spinner-border text-success" role="status">
+        <div className="spinner-border" role="status" style={{ width: '3rem', height: '3rem', color: 'var(--color-primary)' }}>
           <span className="visually-hidden">Loading interview questions...</span>
         </div>
-        <p className="text-secondary small mt-3">Loading curated interview questions...</p>
+        <p className="text-secondary small mt-3">Loading verified interview questions...</p>
       </div>
     );
   }
@@ -313,66 +343,82 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
       {/* Top Breadcrumb & Navigation */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <Link
-          to={`/subjects/${subject?.slug || 'core-java'}/topics/${topic.slug}`}
-          className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-medium"
-          style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+          to={`/subjects/${subjectSlug}/topics/${topic.slug}`}
+          className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-medium"
+          style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
         >
-          <FiArrowLeft size={16} />
-          <span>Back to Topic Overview</span>
+          <ArrowLeft size={16} />
+          <span>Back to {topic.title} Overview</span>
         </Link>
 
         {/* Practice Progress Header Pill */}
         <div className="d-flex align-items-center gap-3">
-          <div className="d-flex align-items-center gap-2 bg-light dark:bg-dark border rounded-pill px-3 py-1 small">
-            <FiCheckCircle className="text-success" size={15} />
+          <div
+            className="d-flex align-items-center gap-2 px-3 py-1.5 small"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '12px',
+              boxShadow: 'var(--shadow-subtle)'
+            }}
+          >
+            <CheckCircle2 className="text-success" size={15} />
             <span className="fw-semibold text-secondary">
-              Practiced: <strong className="text-dark dark:text-white">{practicedCount}/{questions.length}</strong> ({progressPercent}%)
+              Practiced: <strong style={{ color: 'var(--text-primary)' }}>{practicedCount}/{questions.length}</strong> ({progressPercent}%)
             </span>
           </div>
 
           {isAdmin && (
             <button
               onClick={handleOpenCreateModal}
-              className="btn btn-sm btn-success rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 shadow-sm"
+              className="btn btn-sm btn-navy px-3 py-2 d-inline-flex align-items-center gap-2 shadow-sm"
+              style={{ borderRadius: '12px' }}
             >
-              <FiPlus size={16} />
+              <Plus size={16} />
               <span>Add Question</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Topic Header */}
+      {/* Main Topic Header: Executive Deep Navy with Royal Gold Accent */}
       <div
-        className="p-4 rounded-4 border shadow-sm mb-4 position-relative overflow-hidden"
+        className="p-4 p-md-5 mb-4 position-relative overflow-hidden"
         style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-color)',
-          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.02) 100%)'
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, #14213D 0%, #1D3557 100%)',
+          color: '#FFFFFF',
+          boxShadow: '0 8px 24px rgba(20, 33, 61, 0.12)'
         }}
       >
-        <div className="d-flex align-items-center gap-2 mb-2">
-          <span className="badge rounded-pill bg-success bg-opacity-15 text-success fw-bold px-3 py-1" style={{ fontSize: '0.78rem' }}>
-            {subject?.name || 'Core Java'} • INTERVIEW QUESTIONS
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <span className="badge-gold">
+            {(subject?.name || 'CORE JAVA').toUpperCase()} • INTERVIEW Q&A PREPARATION
           </span>
-          <span className="text-secondary small">• {questions.length} Curated Questions</span>
+          <span
+            className="badge rounded-pill px-2.5 py-1"
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.12)',
+              color: '#FFFFFF',
+              fontSize: '0.75rem',
+              fontWeight: 500
+            }}
+          >
+            {questions.length} Curated Questions
+          </span>
         </div>
 
-        <h1 className="fw-extrabold mb-2" style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.5rem, 3vw, 2.1rem)' }}>
+        <h1 className="fw-extrabold mb-2 text-white" style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.3rem)', letterSpacing: '-0.02em' }}>
           {topic.title} — Interview Practice
         </h1>
-        <p className="text-secondary small mb-0" style={{ maxWidth: '720px' }}>
+        <p className="lead fs-6 mb-3" style={{ color: '#E2E8F0', maxWidth: '750px' }}>
           Master technical interviews with beginner, intermediate, and advanced questions accompanied by clear answers, practical examples, memory tricks, and recruiter-ready responses.
         </p>
 
         {/* Overall Progress Bar */}
-        <div className="mt-3" style={{ maxWidth: '400px' }}>
-          <div className="progress" style={{ height: '6px', backgroundColor: '#e2e8f0' }}>
-            <div
-              className="progress-bar bg-success progress-bar-striped progress-bar-animated"
-              role="progressbar"
-              style={{ width: `${progressPercent}%`, transition: 'width 0.4s ease' }}
-            />
+        <div style={{ maxWidth: '420px' }}>
+          <div className="progress-royal-track">
+            <div className="progress-royal-fill" style={{ width: `${progressPercent}%` }} />
           </div>
         </div>
       </div>
@@ -389,17 +435,19 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 border transition-all ${
-              activeTab === tab.key
-                ? 'btn-success text-white shadow-sm'
-                : 'btn-outline-secondary bg-white text-secondary'
+            className={`btn btn-sm px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 transition-all ${
+              activeTab === tab.key ? 'btn-navy shadow-sm' : 'btn-outline-secondary'
             }`}
-            style={{ fontSize: '0.85rem' }}
+            style={{
+              borderRadius: '12px',
+              borderColor: activeTab === tab.key ? 'transparent' : 'var(--border-color)',
+              color: activeTab === tab.key ? '#FFFFFF' : 'var(--text-secondary)'
+            }}
           >
             <span>{tab.label}</span>
             <span
               className={`badge rounded-pill px-2 py-0.5 small ${
-                activeTab === tab.key ? 'bg-white text-success' : 'bg-light text-muted border'
+                activeTab === tab.key ? 'badge-gold' : 'bg-light text-muted border'
               }`}
             >
               {tab.count}
@@ -410,43 +458,76 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
 
       {/* Question Card Box */}
       {filteredQuestions.length === 0 ? (
-        <div className="p-5 text-center rounded-4 border bg-white shadow-sm my-4">
-          <FiHelpCircle size={40} className="text-muted mb-3" />
-          <h5 className="fw-bold text-dark">No questions found</h5>
+        <div
+          className="p-5 text-center my-4"
+          style={{
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '12px',
+            border: '1px solid var(--border-color)',
+            boxShadow: 'var(--shadow-subtle)'
+          }}
+        >
+          <HelpCircle size={40} className="text-muted mb-3" />
+          <h5 className="fw-bold" style={{ color: 'var(--text-primary)' }}>No questions found</h5>
           <p className="text-secondary small mb-3">No interview questions available under this difficulty tier yet.</p>
-          <button onClick={() => setActiveTab('ALL')} className="btn btn-sm btn-outline-success rounded-pill px-3 py-1">
+          <button onClick={() => setActiveTab('ALL')} className="btn btn-navy btn-sm px-3 py-1" style={{ borderRadius: '12px' }}>
             View All Questions
           </button>
         </div>
       ) : (
         currentQuestion && (
           <div
-            className="rounded-4 border shadow-sm mb-4 overflow-hidden"
-            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}
+            className="mb-4 overflow-hidden"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderRadius: '12px',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-subtle)'
+            }}
           >
             {/* Question Top Header Bar */}
             <div
               className="p-3 px-md-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3"
-              style={{ backgroundColor: '#f8fafc' }}
+              style={{
+                backgroundColor: 'var(--bg-secondary)',
+                borderColor: 'var(--border-color)'
+              }}
             >
               <div className="d-flex align-items-center gap-2 flex-wrap">
-                <span className="badge bg-dark rounded-pill px-3 py-1 fw-bold small">
+                <span
+                  className="badge rounded-pill px-3 py-1 fw-bold small text-white"
+                  style={{ backgroundColor: '#14213D' }}
+                >
                   Question {currentIndex + 1} of {filteredQuestions.length}
                 </span>
                 {getDifficultyBadge(currentQuestion.difficulty)}
                 {currentQuestion.isFrequentlyAsked && (
-                  <span className="badge bg-warning bg-opacity-20 text-dark border border-warning border-opacity-30 px-2 py-1 small fw-semibold d-inline-flex align-items-center gap-1">
-                    <FiStar className="text-warning" size={12} /> Frequently Asked
+                  <span className="badge-gold d-inline-flex align-items-center gap-1">
+                    <Star size={12} /> Frequently Asked
                   </span>
                 )}
                 {currentQuestion.isImportant && (
-                  <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 small fw-semibold">
+                  <span
+                    className="badge rounded-pill px-2.5 py-1 small fw-semibold"
+                    style={{
+                      backgroundColor: 'rgba(29, 53, 87, 0.1)',
+                      color: 'var(--color-secondary)',
+                      border: '1px solid rgba(29, 53, 87, 0.2)'
+                    }}
+                  >
                     Core Concept
                   </span>
                 )}
                 {currentQuestion.sourceReference && (
-                  <span className="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 small fw-normal d-inline-flex align-items-center gap-1">
-                    <FiBookOpen size={11} /> Source: {currentQuestion.sourceReference}
+                  <span
+                    className="badge rounded-pill px-2.5 py-1 small fw-normal d-inline-flex align-items-center gap-1"
+                    style={{
+                      backgroundColor: 'rgba(20, 33, 61, 0.05)',
+                      color: 'var(--text-secondary)',
+                      border: '1px solid var(--border-color)'
+                    }}
+                  >
+                    <BookOpen size={11} /> Source: {currentQuestion.sourceReference}
                   </span>
                 )}
               </div>
@@ -457,21 +538,25 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                   type="button"
                   onClick={handleTogglePracticed}
                   disabled={updatingStatus}
-                  className={`btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 border transition-all ${
+                  className={`btn btn-sm px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 border transition-all ${
                     practicedMap[currentQuestion.id]
-                      ? 'btn-success text-white'
-                      : 'btn-outline-secondary bg-white text-secondary'
+                      ? 'badge-completed text-white'
+                      : 'btn-outline-secondary'
                   }`}
-                  style={{ fontSize: '0.82rem' }}
+                  style={{
+                    borderRadius: '12px',
+                    borderColor: practicedMap[currentQuestion.id] ? 'transparent' : 'var(--border-color)',
+                    fontSize: '0.82rem'
+                  }}
                 >
                   {practicedMap[currentQuestion.id] ? (
                     <>
-                      <FiCheck size={14} />
+                      <Check size={14} />
                       <span>Practiced</span>
                     </>
                   ) : (
                     <>
-                      <FiCircle size={14} />
+                      <Circle size={14} />
                       <span>Mark as Practiced</span>
                     </>
                   )}
@@ -481,17 +566,17 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                   <>
                     <button
                       onClick={() => handleOpenEditModal(currentQuestion)}
-                      className="btn btn-sm btn-outline-primary border-0 p-1.5 rounded-3"
+                      className="btn btn-sm btn-outline-secondary border-0 p-1.5 rounded-3"
                       title="Edit Question"
                     >
-                      <FiEdit2 size={16} />
+                      <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDeleteQuestion(currentQuestion.id)}
                       className="btn btn-sm btn-outline-danger border-0 p-1.5 rounded-3"
                       title="Delete Question"
                     >
-                      <FiTrash2 size={16} />
+                      <Trash2 size={16} />
                     </button>
                   </>
                 )}
@@ -502,14 +587,20 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
             <div className="p-4 p-md-5">
               <div className="d-flex align-items-start gap-3 mb-4">
                 <div
-                  className="rounded-3 p-2 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center flex-shrink-0"
-                  style={{ width: '40px', height: '40px' }}
+                  className="rounded-3 p-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    backgroundColor: 'rgba(20, 33, 61, 0.08)',
+                    color: 'var(--color-primary)',
+                    borderRadius: '12px'
+                  }}
                 >
-                  <FiHelpCircle size={22} />
+                  <HelpCircle size={22} />
                 </div>
                 <h3
                   className="fw-bold mb-0 lh-base"
-                  style={{ color: 'var(--text-primary)', fontSize: '1.28rem' }}
+                  style={{ color: 'var(--text-primary)', fontSize: '1.25rem' }}
                 >
                   {currentQuestion.question}
                 </h3>
@@ -520,19 +611,19 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                 <button
                   type="button"
                   onClick={handleToggleReveal}
-                  className={`btn px-4 py-2.5 rounded-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm transition-all ${
-                    revealed ? 'btn-outline-secondary' : 'btn-success text-white'
+                  className={`btn px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 shadow-sm transition-all ${
+                    revealed ? 'btn-outline-secondary' : 'btn-navy'
                   }`}
-                  style={{ fontSize: '0.92rem' }}
+                  style={{ borderRadius: '12px', fontSize: '0.92rem' }}
                 >
                   {revealed ? (
                     <>
-                      <FiEyeOff size={18} />
+                      <EyeOff size={18} />
                       <span>Hide Answer</span>
                     </>
                   ) : (
                     <>
-                      <FiEye size={18} />
+                      <Eye size={18} />
                       <span>Reveal Answer</span>
                     </>
                   )}
@@ -541,13 +632,20 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
 
               {/* Revealed Answer Content */}
               {revealed && (
-                <div className="mt-4 pt-3 border-top animate__animated animate__fadeIn">
+                <div className="mt-4 pt-3 border-top" style={{ borderColor: 'var(--border-color)' }}>
                   {/* 1. Simple Crisp Answer */}
-                  <div className="mb-4 p-3 rounded-3 border-start border-4 border-success" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-                    <h6 className="fw-bold text-success text-uppercase small mb-2 d-flex align-items-center gap-2">
-                      <FiZap size={15} /> Quick Answer (30-Second Summary)
+                  <div
+                    className="mb-4 p-3 border-start border-4"
+                    style={{
+                      backgroundColor: 'var(--bg-secondary)',
+                      borderLeftColor: '#1D3557 !important',
+                      borderRadius: '0 12px 12px 0'
+                    }}
+                  >
+                    <h6 className="fw-bold text-uppercase small mb-2 d-flex align-items-center gap-2" style={{ color: 'var(--color-secondary)' }}>
+                      <Zap size={15} className="text-accent" /> Quick Answer (30-Second Summary)
                     </h6>
-                    <BulletPointsRenderer content={currentQuestion.simpleAnswer} bulletColor="#10b981" />
+                    <BulletPointsRenderer content={currentQuestion.simpleAnswer} bulletColor="#1D3557" />
                   </div>
 
                   {/* 2. Detailed Explanation */}
@@ -556,25 +654,32 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                       <h6 className="fw-bold small text-uppercase mb-2" style={{ color: 'var(--text-primary)' }}>
                         Detailed Explanation
                       </h6>
-                      <BulletPointsRenderer content={currentQuestion.detailedExplanation} bulletColor="#10b981" />
+                      <BulletPointsRenderer content={currentQuestion.detailedExplanation} bulletColor="#1D3557" />
                     </div>
                   )}
 
                   {/* 3. Real-world Analogy / Example */}
                   {currentQuestion.realWorldExample && (
-                    <div className="mb-4 p-3 rounded-3 border" style={{ backgroundColor: 'rgba(245, 158, 11, 0.08)', borderColor: 'rgba(245, 158, 11, 0.25)' }}>
-                      <h6 className="fw-bold text-warning-emphasis small text-uppercase mb-2 d-flex align-items-center gap-2">
-                        <FiBookOpen size={15} /> Real-World Analogy
+                    <div className="callout-gold p-3 mb-4">
+                      <h6 className="fw-bold small text-uppercase mb-2 d-flex align-items-center gap-2" style={{ color: '#D4A017' }}>
+                        <BookOpen size={15} /> Real-World Analogy
                       </h6>
-                      <BulletPointsRenderer content={currentQuestion.realWorldExample} bulletColor="#f59e0b" />
+                      <BulletPointsRenderer content={currentQuestion.realWorldExample} bulletColor="#D4A017" />
                     </div>
                   )}
 
                   {/* 4. Memory Trick */}
                   {currentQuestion.memoryTrick && (
-                    <div className="mb-4 p-3 rounded-3 border" style={{ backgroundColor: 'rgba(6, 182, 212, 0.08)', borderColor: 'rgba(6, 182, 212, 0.25)' }}>
-                      <h6 className="fw-bold text-info-emphasis small text-uppercase mb-1 d-flex align-items-center gap-2">
-                        <FiAward size={15} /> Quick Memory Hook
+                    <div
+                      className="mb-4 p-3"
+                      style={{
+                        backgroundColor: 'rgba(29, 53, 87, 0.08)',
+                        border: '1px solid rgba(29, 53, 87, 0.2)',
+                        borderRadius: '12px'
+                      }}
+                    >
+                      <h6 className="fw-bold small text-uppercase mb-1 d-flex align-items-center gap-2" style={{ color: 'var(--color-secondary)' }}>
+                        <Award size={15} className="text-accent" /> Quick Memory Hook
                       </h6>
                       <p className="mb-0 small font-monospace fw-semibold" style={{ color: 'var(--text-primary)' }}>
                         {currentQuestion.memoryTrick}
@@ -584,16 +689,14 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
 
                   {/* 5. Recruiter-Ready Interview Answer */}
                   {currentQuestion.interviewAnswer && (
-                    <div className="p-4 rounded-3 border shadow-sm" style={{ backgroundColor: '#0f172a', color: '#f8fafc' }}>
-                      <div className="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary border-opacity-25 pb-2">
-                        <span className="badge bg-primary text-uppercase px-2.5 py-1 fw-bold" style={{ fontSize: '0.72rem' }}>
-                          Say This in the Interview
-                        </span>
+                    <div className="callout-navy p-4">
+                      <div className="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style={{ borderColor: 'rgba(255, 255, 255, 0.15)' }}>
+                        <span className="badge-gold">Say This in the Interview</span>
                         <span className="small text-secondary" style={{ fontSize: '0.75rem' }}>
                           Standard Senior Engineering Format
                         </span>
                       </div>
-                      <BulletPointsRenderer content={currentQuestion.interviewAnswer} bulletColor="#38bdf8" />
+                      <BulletPointsRenderer content={currentQuestion.interviewAnswer} bulletColor="#D4A017" />
                     </div>
                   )}
                 </div>
@@ -603,15 +706,19 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
             {/* Bottom Navigation Toolbar */}
             <div
               className="p-3 px-md-4 border-top d-flex align-items-center justify-content-between gap-3"
-              style={{ backgroundColor: 'var(--bg-secondary)' }}
+              style={{
+                backgroundColor: 'var(--bg-secondary)',
+                borderColor: 'var(--border-color)'
+              }}
             >
               <button
                 type="button"
                 onClick={handlePrev}
                 disabled={currentIndex === 0}
-                className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+                className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+                style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
               >
-                <FiArrowLeft size={16} />
+                <ArrowLeft size={16} />
                 <span>Previous</span>
               </button>
 
@@ -626,9 +733,9 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     }}
                     className={`btn btn-sm p-0 rounded-circle border transition-all ${
                       idx === currentIndex
-                        ? 'btn-success text-white shadow-sm'
+                        ? 'btn-navy text-white shadow-sm'
                         : practicedMap[q.id]
-                        ? 'btn-outline-success text-success bg-white'
+                        ? 'badge-completed text-white'
                         : 'btn-outline-secondary text-secondary bg-white'
                     }`}
                     style={{ width: '28px', height: '28px', fontSize: '0.75rem', fontWeight: 600 }}
@@ -643,10 +750,11 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                 type="button"
                 onClick={handleNext}
                 disabled={currentIndex === filteredQuestions.length - 1}
-                className="btn btn-sm btn-success rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2 text-white fw-semibold shadow-sm"
+                className="btn btn-sm btn-navy px-4 py-2 d-inline-flex align-items-center gap-2 text-white fw-semibold shadow-sm"
+                style={{ borderRadius: '12px' }}
               >
                 <span>Next</span>
-                <FiArrowRight size={16} />
+                <ArrowRight size={16} />
               </button>
             </div>
           </div>
@@ -654,14 +762,22 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
       )}
 
       {/* Topic Previous / Next Footer Navigation */}
-      <div className="p-4 rounded-4 border shadow-sm mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
+      <div
+        className="p-4 mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderRadius: '12px',
+          border: '1px solid var(--border-color)',
+          boxShadow: 'var(--shadow-subtle)'
+        }}
+      >
         {prevTopic ? (
           <Link
             to={`/subjects/${subjectSlug}/topics/${prevTopic.slug}/questions`}
-            className="btn btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
-            style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+            className="btn btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
+            style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
           >
-            <FiChevronLeft size={16} />
+            <ChevronLeft size={16} />
             <span>Previous: {prevTopic.title}</span>
           </Link>
         ) : (
@@ -670,20 +786,21 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
 
         <Link
           to={`/subjects/${subjectSlug}/topics/${topic.slug}/quiz`}
-          className="btn btn-warning text-dark px-4 py-2 rounded-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+          className="btn btn-royal text-white px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+          style={{ borderRadius: '12px' }}
         >
           <span>Take Topic Quiz</span>
-          <FiArrowRight size={16} />
+          <ArrowRight size={16} />
         </Link>
 
         {nextTopic ? (
           <Link
             to={`/subjects/${subjectSlug}/topics/${nextTopic.slug}/questions`}
-            className="btn btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
-            style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
+            className="btn btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold small"
+            style={{ borderRadius: '12px', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
           >
             <span>Next: {nextTopic.title}</span>
-            <FiChevronRight size={16} />
+            <ChevronRight size={16} />
           </Link>
         ) : (
           <div></div>
@@ -692,11 +809,11 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
 
       {/* Admin Add/Edit Modal */}
       {showAdminModal && (
-        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(20, 33, 61, 0.6)', zIndex: 1060 }}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable">
-            <div className="modal-content rounded-4 border-0 shadow">
-              <div className="modal-header border-bottom px-4 py-3">
-                <h5 className="modal-title fw-bold">
+            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '12px', backgroundColor: 'var(--bg-card)' }}>
+              <div className="modal-header border-bottom px-4 py-3" style={{ borderColor: 'var(--border-color)' }}>
+                <h5 className="modal-title fw-bold" style={{ color: 'var(--text-primary)' }}>
                   {editingQuestion ? 'Edit Interview Question' : 'Add New Interview Question'}
                 </h5>
                 <button
@@ -709,10 +826,11 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                 <div className="modal-body px-4 py-3">
                   <div className="row g-3">
                     <div className="col-12 col-md-8">
-                      <label className="form-label small fw-bold">Question *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Question *</label>
                       <input
                         type="text"
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         required
                         value={adminFormData.question}
                         onChange={(e) => setAdminFormData({ ...adminFormData, question: e.target.value })}
@@ -720,22 +838,25 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                       />
                     </div>
                     <div className="col-12 col-md-4">
-                      <label className="form-label small fw-bold">Difficulty *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Difficulty *</label>
                       <select
-                        className="form-select rounded-3"
+                        className="form-select"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         value={adminFormData.difficulty}
                         onChange={(e) => setAdminFormData({ ...adminFormData, difficulty: e.target.value })}
                       >
                         <option value="BEGINNER">Beginner</option>
                         <option value="INTERMEDIATE">Intermediate</option>
                         <option value="ADVANCED">Advanced</option>
+                        <option value="TRICKY">Tricky / Edge Case</option>
                       </select>
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-bold">Quick Answer (30-Sec Summary) *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Quick Answer (30-Sec Summary) *</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="2"
                         required
                         value={adminFormData.simpleAnswer}
@@ -745,9 +866,10 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-bold">Detailed Explanation</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Detailed Explanation</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="4"
                         value={adminFormData.detailedExplanation}
                         onChange={(e) => setAdminFormData({ ...adminFormData, detailedExplanation: e.target.value })}
@@ -756,9 +878,10 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-bold">Real-World Analogy</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Real-World Analogy</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="2"
                         value={adminFormData.realWorldExample}
                         onChange={(e) => setAdminFormData({ ...adminFormData, realWorldExample: e.target.value })}
@@ -767,9 +890,10 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-bold">Memory Hook / Trick</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Memory Hook / Trick</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="2"
                         value={adminFormData.memoryTrick}
                         onChange={(e) => setAdminFormData({ ...adminFormData, memoryTrick: e.target.value })}
@@ -778,9 +902,10 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-bold">Recruiter-Ready Answer *</label>
+                      <label className="form-label small fw-bold" style={{ color: 'var(--text-primary)' }}>Recruiter-Ready Answer *</label>
                       <textarea
-                        className="form-control rounded-3"
+                        className="form-control"
+                        style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
                         rows="3"
                         required
                         value={adminFormData.interviewAnswer}
@@ -813,10 +938,11 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                     </div>
                   </div>
                 </div>
-                <div className="modal-footer border-top px-4 py-3">
+                <div className="modal-footer border-top px-4 py-3" style={{ borderColor: 'var(--border-color)' }}>
                   <button
                     type="button"
-                    className="btn btn-secondary rounded-3"
+                    className="btn btn-outline-secondary"
+                    style={{ borderRadius: '12px' }}
                     onClick={() => setShowAdminModal(false)}
                   >
                     Cancel
@@ -824,7 +950,8 @@ export default function TopicInterviewQuestions({ topic, subject, allTopics = []
                   <button
                     type="submit"
                     disabled={adminSaving}
-                    className="btn btn-success rounded-3 px-4 shadow-sm"
+                    className="btn btn-navy px-4 shadow-sm"
+                    style={{ borderRadius: '12px' }}
                   >
                     {adminSaving ? 'Saving...' : editingQuestion ? 'Update Question' : 'Create Question'}
                   </button>

@@ -4,18 +4,17 @@ import { getSubjectBySlugApi, getTopicsBySubjectIdApi } from '../services/subjec
 import TopicNotesReader from '../components/topic/TopicNotesReader';
 import TopicInterviewQuestions from '../components/topic/TopicInterviewQuestions';
 import TopicQuizSystem from '../components/topic/TopicQuizSystem';
-import TopicRagAdminBar from '../components/topic/TopicRagAdminBar';
 import {
-  FiArrowLeft,
-  FiBookOpen,
-  FiHelpCircle,
-  FiAward,
-  FiArrowRight,
-  FiCheckCircle,
-  FiClock,
-  FiLayers
-} from 'react-icons/fi';
-import { FaJava } from 'react-icons/fa';
+  ArrowLeft,
+  BookOpen,
+  HelpCircle,
+  Award,
+  ArrowRight,
+  Layers,
+  Sparkles
+} from 'lucide-react';
+import { FaJava, FaHtml5, FaReact, FaDatabase, FaBrain } from 'react-icons/fa';
+import { SiSpringboot } from 'react-icons/si';
 
 export default function TopicDetailPage() {
   const { slug, topicSlug, section } = useParams();
@@ -58,7 +57,7 @@ export default function TopicDetailPage() {
   if (loading) {
     return (
       <div className="container py-5 text-center">
-        <div className="spinner-border text-primary" role="status">
+        <div className="spinner-border" style={{ color: '#14213D' }} role="status">
           <span className="visually-hidden">Loading topic...</span>
         </div>
       </div>
@@ -68,10 +67,10 @@ export default function TopicDetailPage() {
   if (!topic) {
     return (
       <div className="container py-5 text-center">
-        <div className="p-5 mx-auto rounded-4 border shadow-sm" style={{ maxWidth: '540px', backgroundColor: 'var(--bg-card)' }}>
+        <div className="p-5 mx-auto border shadow-sm" style={{ maxWidth: '540px', backgroundColor: 'var(--bg-card)', borderRadius: '12px', borderColor: 'var(--border-color)' }}>
           <h3 className="fw-bold mb-2" style={{ color: 'var(--text-primary)' }}>Topic Not Found</h3>
           <p className="text-secondary small mb-4">The requested topic could not be found for this subject.</p>
-          <Link to={`/subjects/${slug}`} className="btn btn-primary px-4 py-2 rounded-3">
+          <Link to={`/subjects/${slug}`} className="btn-navy px-4 py-2">
             Back to {subject?.name || 'Subject'}
           </Link>
         </div>
@@ -103,39 +102,33 @@ export default function TopicDetailPage() {
       <div className="mb-3">
         <Link
           to={backSubjectUrl}
-          className="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none fw-medium"
-          style={{
-            borderColor: 'var(--border-color)',
-            color: 'var(--text-primary)'
-          }}
+          className="btn-outline-navy py-1.5 px-3"
+          style={{ fontSize: '0.85rem' }}
         >
-          <FiArrowLeft size={16} />
+          <ArrowLeft size={15} />
           <span>Back to {subjectName}</span>
         </Link>
       </div>
 
-      {/* Top Header Card */}
+      {/* Top Header Card (Executive Deep Navy + Royal Gold) */}
       <div
-        className="p-4 p-md-5 rounded-4 border shadow-sm mb-5 position-relative overflow-hidden"
+        className="p-4 p-md-5 border shadow-sm mb-5 position-relative overflow-hidden text-white"
         style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-color)',
-          background: 'linear-gradient(135deg, rgba(248, 152, 32, 0.08) 0%, rgba(0, 98, 255, 0.02) 100%)'
+          backgroundColor: '#14213D',
+          borderColor: 'rgba(212, 160, 23, 0.35)',
+          borderRadius: '12px'
         }}
       >
         {/* Subject Name Badge */}
-        <div className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style={{ backgroundColor: 'rgba(248, 152, 32, 0.15)', color: '#d97706' }}>
-          <FaJava size={14} />
-          <span className="fw-bold small" style={{ fontSize: '0.8rem', letterSpacing: '0.03em' }}>
-            {subjectName}
-          </span>
+        <div className="badge-gold mb-3">
+          {slug === 'frontend' || subject?.slug === 'frontend' ? <FaHtml5 size={13} /> : <FaJava size={13} />}
+          <span>{subjectName}</span>
         </div>
 
         {/* Topic Title */}
         <h1
-          className="fw-extrabold mb-2"
+          className="fw-extrabold mb-2 tracking-tight text-white"
           style={{
-            color: 'var(--text-primary)',
             fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
             letterSpacing: '-0.02em'
           }}
@@ -145,8 +138,9 @@ export default function TopicDetailPage() {
 
         {/* Short Topic Description */}
         <p
-          className="text-secondary lead fs-6 mb-0"
+          className="lead fs-6 mb-0"
           style={{
+            color: '#94A3B8',
             maxWidth: '750px',
             lineHeight: 1.6
           }}
@@ -155,58 +149,55 @@ export default function TopicDetailPage() {
         </p>
       </div>
 
-      {/* RAG Pilot Control & Workflow Bar for Frontend Pilot */}
-      {(slug === 'frontend' || subject?.slug === 'frontend') && (
-        <TopicRagAdminBar topic={topic} subject={subject} />
-      )}
-
       {/* Three Large Interactive Cards */}
       <div className="row g-4">
         {/* Card 1: NOTES */}
         <div className="col-12 col-md-4">
           <div
-            className="p-4 p-lg-5 rounded-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
+            className="p-4 p-lg-5 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
-              minHeight: '360px',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+              borderRadius: '12px',
+              minHeight: '360px'
             }}
           >
             <div>
               {/* Card Icon */}
               <div
-                className="rounded-3 d-inline-flex align-items-center justify-content-center p-3 mb-4 text-white shadow-sm"
+                className="d-inline-flex align-items-center justify-content-center p-3 mb-4 shadow-sm"
                 style={{
                   width: '56px',
                   height: '56px',
-                  background: 'linear-gradient(135deg, #0062ff 0%, #3b82f6 100%)'
+                  borderRadius: '12px',
+                  backgroundColor: '#14213D',
+                  color: '#D4A017',
+                  border: '1px solid rgba(212, 160, 23, 0.35)'
                 }}
               >
-                <FiBookOpen size={26} />
+                <BookOpen size={26} />
               </div>
 
               {/* Title */}
-              <h3
-                className="fw-bold mb-3"
+              <h4
+                className="fw-bold mb-2 tracking-tight"
                 style={{
                   color: 'var(--text-primary)',
-                  letterSpacing: '0.02em',
-                  fontSize: '1.4rem'
+                  letterSpacing: '0.02em'
                 }}
               >
-                NOTES
-              </h3>
+                Comprehensive Notes
+              </h4>
 
               {/* Description */}
               <p
-                className="text-secondary mb-4"
+                className="text-secondary mb-4 small"
                 style={{
-                  fontSize: '0.95rem',
-                  lineHeight: 1.6
+                  lineHeight: 1.65,
+                  fontSize: '0.9rem'
                 }}
               >
-                Learn the topic through detailed explanations and examples.
+                Master the topic through official definitions, execution flow, syntax, internal architecture, and code samples.
               </p>
             </div>
 
@@ -214,14 +205,11 @@ export default function TopicDetailPage() {
             <div>
               <Link
                 to={`${topicBaseUrl}/notes`}
-                className="btn w-100 py-3 rounded-3 text-white fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm"
-                style={{
-                  backgroundColor: '#0062ff',
-                  fontSize: '0.95rem'
-                }}
+                className="btn-navy w-100 py-2.5 text-center"
+                style={{ fontSize: '0.92rem' }}
               >
                 <span>Explore Notes</span>
-                <FiArrowRight size={16} />
+                <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -230,48 +218,50 @@ export default function TopicDetailPage() {
         {/* Card 2: INTERVIEW QUESTIONS */}
         <div className="col-12 col-md-4">
           <div
-            className="p-4 p-lg-5 rounded-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
+            className="p-4 p-lg-5 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
-              minHeight: '360px',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+              borderRadius: '12px',
+              minHeight: '360px'
             }}
           >
             <div>
               {/* Card Icon */}
               <div
-                className="rounded-3 d-inline-flex align-items-center justify-content-center p-3 mb-4 text-white shadow-sm"
+                className="d-inline-flex align-items-center justify-content-center p-3 mb-4 shadow-sm"
                 style={{
                   width: '56px',
                   height: '56px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                  borderRadius: '12px',
+                  backgroundColor: '#1D3557',
+                  color: '#D4A017',
+                  border: '1px solid rgba(212, 160, 23, 0.35)'
                 }}
               >
-                <FiHelpCircle size={26} />
+                <HelpCircle size={26} />
               </div>
 
               {/* Title */}
-              <h3
-                className="fw-bold mb-3"
+              <h4
+                className="fw-bold mb-2 tracking-tight"
                 style={{
                   color: 'var(--text-primary)',
-                  letterSpacing: '0.02em',
-                  fontSize: '1.4rem'
+                  letterSpacing: '0.02em'
                 }}
               >
-                INTERVIEW QUESTIONS
-              </h3>
+                Curated Interview Q&As
+              </h4>
 
               {/* Description */}
               <p
-                className="text-secondary mb-4"
+                className="text-secondary mb-4 small"
                 style={{
-                  fontSize: '0.95rem',
-                  lineHeight: 1.6
+                  lineHeight: 1.65,
+                  fontSize: '0.9rem'
                 }}
               >
-                Prepare with beginner, intermediate, advanced and tricky interview questions.
+                Prepare with structured beginner, intermediate, advanced, and tricky questions with senior-level answers.
               </p>
             </div>
 
@@ -279,14 +269,11 @@ export default function TopicDetailPage() {
             <div>
               <Link
                 to={`${topicBaseUrl}/questions`}
-                className="btn w-100 py-3 rounded-3 text-white fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm"
-                style={{
-                  backgroundColor: '#10b981',
-                  fontSize: '0.95rem'
-                }}
+                className="btn-royal w-100 py-2.5 text-center"
+                style={{ fontSize: '0.92rem' }}
               >
                 <span>Practice Questions</span>
-                <FiArrowRight size={16} />
+                <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -295,48 +282,55 @@ export default function TopicDetailPage() {
         {/* Card 3: QUIZ */}
         <div className="col-12 col-md-4">
           <div
-            className="p-4 p-lg-5 rounded-4 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
+            className="p-4 p-lg-5 border shadow-sm h-100 d-flex flex-column justify-content-between transition-all"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
-              minHeight: '360px',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+              borderRadius: '12px',
+              minHeight: '360px'
             }}
           >
             <div>
               {/* Card Icon */}
               <div
-                className="rounded-3 d-inline-flex align-items-center justify-content-center p-3 mb-4 text-white shadow-sm"
+                className="d-inline-flex align-items-center justify-content-center p-3 mb-4 shadow-sm"
                 style={{
                   width: '56px',
                   height: '56px',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+                  borderRadius: '12px',
+                  backgroundColor: '#14213D',
+                  color: '#D4A017',
+                  border: '1.5px solid rgba(212, 160, 23, 0.5)'
                 }}
               >
-                <FiAward size={26} />
+                <Award size={26} />
               </div>
 
               {/* Title */}
-              <h3
-                className="fw-bold mb-3"
-                style={{
-                  color: 'var(--text-primary)',
-                  letterSpacing: '0.02em',
-                  fontSize: '1.4rem'
-                }}
-              >
-                QUIZ
-              </h3>
+              <div className="d-flex align-items-center justify-content-between mb-2">
+                <h4
+                  className="fw-bold mb-0 tracking-tight"
+                  style={{
+                    color: 'var(--text-primary)',
+                    letterSpacing: '0.02em'
+                  }}
+                >
+                  Interactive Quiz
+                </h4>
+                <span className="badge-gold" style={{ fontSize: '0.7rem', padding: '3px 8px' }}>
+                  <Sparkles size={11} /> AI Ready
+                </span>
+              </div>
 
               {/* Description */}
               <p
-                className="text-secondary mb-4"
+                className="text-secondary mb-4 small"
                 style={{
-                  fontSize: '0.95rem',
-                  lineHeight: 1.6
+                  lineHeight: 1.65,
+                  fontSize: '0.9rem'
                 }}
               >
-                Test your knowledge with randomized multiple-choice questions.
+                Test your conceptual depth with Google Gemini AI or 10–15 verified database questions with instant explanations.
               </p>
             </div>
 
@@ -344,14 +338,11 @@ export default function TopicDetailPage() {
             <div>
               <Link
                 to={`${topicBaseUrl}/quiz`}
-                className="btn w-100 py-3 rounded-3 text-white fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm"
-                style={{
-                  backgroundColor: '#f59e0b',
-                  fontSize: '0.95rem'
-                }}
+                className="btn-gold w-100 py-2.5 text-center"
+                style={{ fontSize: '0.92rem' }}
               >
-                <span>Start Quiz</span>
-                <FiArrowRight size={16} />
+                <span>Start Quiz Challenge</span>
+                <ArrowRight size={15} />
               </Link>
             </div>
           </div>

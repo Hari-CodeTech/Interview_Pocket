@@ -1,79 +1,122 @@
 /* ==========================================================================
    InterviewPocket Global Styles & Theme System
-   Inspired by Notion & Linear: Sleek, Developer-Focused, Dark/Light Modes
+   Premium Navy Blue + Royal Gold Architectural Theme
+   Palette Rules:
+   - Primary: Deep Navy (#14213D) - Dominant ~65%
+   - Secondary: Royal Blue (#1D3557)
+   - Accent: Royal Gold (#D4A017) - Executive Highlight ~5%
+   - Background: Warm White (#F8F7F2) - Base ~30%
+   - Cards: Pure White (#FFFFFF) with 12px radius and subtle shadow
+   - Text: Dark Charcoal (#202938) & Slate Grey (#64748B)
+   - Success: Green (#2E8B57)
+   - Danger: Soft Red (#DC5353)
    ========================================================================== */
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Light Theme Palette */
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --bg-code: #0f172a;
-  
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-inverse: #f8fafc;
+  /* --- LIGHT MODE PALETTE --- */
+  --color-primary: #14213D;         /* Deep Navy (Dominant 65%) */
+  --color-secondary: #1D3557;       /* Royal Blue */
+  --color-accent: #D4A017;          /* Royal Gold (Refined Accent 5%) */
+  --color-accent-hover: #B8860B;    /* Dark Gold */
+  --color-accent-subtle: rgba(212, 160, 23, 0.12);
+  --color-accent-border: rgba(212, 160, 23, 0.35);
 
-  --border-color: #e2e8f0;
-  --border-subtle: #cbd5e1;
+  --bg-primary: #F8F7F2;            /* Warm White (30%) */
+  --bg-secondary: #FFFFFF;          /* Pure White (Navbar/Header) */
+  --bg-tertiary: #F1F0E9;           /* Soft Neutral Warm Tint */
+  --bg-card: #FFFFFF;               /* Pure White Cards */
+  --bg-card-hover: #FAF9F5;
+  --bg-sidebar: #14213D;            /* Deep Navy Sidebar */
+  --bg-code: #0B132B;               /* Deep Navy Code Blocks */
 
-  --accent-primary: #4f46e5;
-  --accent-primary-hover: #4338ca;
-  --accent-secondary: #0284c7;
-  --accent-success: #10b981;
-  --accent-warning: #f59e0b;
-  --accent-danger: #ef4444;
-  --accent-purple: #8b5cf6;
+  --text-primary: #202938;          /* Dark Charcoal */
+  --text-secondary: #64748B;        /* Slate Grey */
+  --text-muted: #8896AB;
+  --text-inverse: #FFFFFF;
+  --text-gold: #D4A017;
 
-  --badge-bg: rgba(79, 70, 229, 0.08);
-  --badge-text: #4338ca;
+  --border-color: #E6E4DC;          /* Subtle Warm Border */
+  --border-subtle: #D8D6CC;
 
-  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --card-shadow-hover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-  --navbar-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(226, 232, 240, 0.8);
+  --accent-primary: #14213D;        /* Deep Navy */
+  --accent-primary-hover: #1D3557;  /* Royal Blue */
+  --accent-secondary: #1D3557;      /* Royal Blue */
+  --accent-gold: #D4A017;
+  --accent-success: #2E8B57;        /* Forest/Sea Green */
+  --accent-danger: #DC5353;         /* Soft Red */
+  --accent-warning: #D4A017;        /* Royal Gold */
+
+  --badge-gold-bg: rgba(212, 160, 23, 0.12);
+  --badge-gold-text: #B8860B;
+  --badge-gold-border: rgba(212, 160, 23, 0.35);
+
+  --badge-navy-bg: rgba(20, 33, 61, 0.08);
+  --badge-navy-text: #14213D;
+
+  --badge-success-bg: rgba(46, 139, 87, 0.12);
+  --badge-success-text: #2E8B57;
+
+  --card-shadow: 0 4px 20px -2px rgba(20, 33, 61, 0.05), 0 2px 6px -1px rgba(20, 33, 61, 0.03);
+  --card-shadow-hover: 0 12px 28px -4px rgba(20, 33, 61, 0.10), 0 4px 10px -2px rgba(20, 33, 61, 0.04);
+  --card-shadow-gold: 0 4px 20px -2px rgba(212, 160, 23, 0.18);
+  --navbar-shadow: 0 1px 3px 0 rgba(20, 33, 61, 0.05);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;                /* Standard 12px border radius */
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
 }
 
 [data-theme='dark'] {
-  /* Dark Theme Palette (Linear / Dark Notion inspired) */
-  --bg-primary: #0a0d14;
-  --bg-secondary: #111622;
-  --bg-tertiary: #192030;
-  --bg-card: #131926;
-  --bg-card-hover: #1b2438;
-  --bg-code: #07090e;
+  /* --- DARK MODE PALETTE --- */
+  --bg-primary: #0F172A;            /* Dark Slate Background */
+  --bg-secondary: #111C33;          /* Deep Dark Navy */
+  --bg-tertiary: #17233D;           /* Neutral Slate Navy */
+  --bg-card: #1E293B;               /* Dark Slate Card */
+  --bg-card-hover: #243247;
+  --bg-sidebar: #111C33;            /* Dark Navy Sidebar */
+  --bg-code: #0A101D;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #64748b;
-  --text-inverse: #0f172a;
+  --color-primary: #D4A017;         /* Royal Gold Highlight in Dark */
+  --color-secondary: #3B5998;       /* Slate Royal Blue in Dark */
+  --color-accent: #D4A017;
+  --color-accent-hover: #E5B429;
+  --color-accent-subtle: rgba(212, 160, 23, 0.16);
+  --color-accent-border: rgba(212, 160, 23, 0.40);
 
-  --border-color: #1e293b;
-  --border-subtle: #334155;
+  --text-primary: #F8FAFC;          /* Clean Crisp Light */
+  --text-secondary: #94A3B8;        /* Slate Light */
+  --text-muted: #64748B;
+  --text-inverse: #0F172A;
+  --text-gold: #E5B429;
 
-  --accent-primary: #6366f1;
-  --accent-primary-hover: #818cf8;
-  --accent-secondary: #38bdf8;
-  --accent-success: #34d399;
-  --accent-warning: #fbbf24;
-  --accent-danger: #f87171;
-  --accent-purple: #a78bfa;
+  --border-color: #27354A;          /* Clean Dark Border */
+  --border-subtle: #33445C;
 
-  --badge-bg: rgba(99, 102, 241, 0.15);
-  --badge-text: #c7d2fe;
+  --accent-primary: #D4A017;        /* Gold primary in dark mode */
+  --accent-primary-hover: #E5B429;
+  --accent-secondary: #3B5998;
+  --accent-gold: #D4A017;
+  --accent-success: #2E8B57;
+  --accent-danger: #DC5353;
+  --accent-warning: #D4A017;
 
-  --card-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.35);
-  --card-shadow-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.15);
-  --navbar-shadow: 0 1px 0 0 #1e293b;
-  --glass-bg: rgba(17, 22, 34, 0.85);
-  --glass-border: rgba(30, 41, 59, 0.8);
+  --badge-gold-bg: rgba(212, 160, 23, 0.18);
+  --badge-gold-text: #F1C40F;
+  --badge-gold-border: rgba(212, 160, 23, 0.45);
+
+  --badge-navy-bg: rgba(59, 89, 152, 0.25);
+  --badge-navy-text: #93C5FD;
+
+  --badge-success-bg: rgba(46, 139, 87, 0.2);
+  --badge-success-text: #4ADE80;
+
+  --card-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.45);
+  --card-shadow-hover: 0 12px 32px -4px rgba(0, 0, 0, 0.65), 0 0 16px rgba(212, 160, 23, 0.10);
+  --navbar-shadow: 0 1px 0 0 #27354A;
 }
 
 * {
@@ -85,7 +128,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -94,112 +137,175 @@ code, pre, kbd {
   font-family: var(--font-mono);
 }
 
-/* Glassmorphism Navbar */
-.app-navbar {
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-color);
-  position: sticky;
-  top: 0;
-  z-index: 1020;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
+/* ==========================================================================
+   Utility Classes & Component Styling
+   ========================================================================== */
 
-/* Notion/Linear Cards */
-.pocket-card {
+/* Cards with 12px border radius */
+.pocket-card,
+.card-theme {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--card-shadow);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.pocket-card-interactive {
-  cursor: pointer;
-}
-
-.pocket-card-interactive:hover {
-  transform: translateY(-3px);
+.pocket-card:hover,
+.card-theme:hover {
   box-shadow: var(--card-shadow-hover);
-  border-color: var(--accent-primary);
 }
 
-/* Memory Box (Notion-style callout) */
-.memory-trick-box {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  border-left: 4px solid var(--accent-warning);
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
+.card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
 }
 
-/* Notebook Callout Sections */
-.notebook-callout {
+/* Deep Navy Primary Button */
+.btn-navy,
+.btn-primary-navy {
+  background-color: #14213D;
+  color: #FFFFFF !important;
+  border: 1px solid #14213D;
+  font-weight: 600;
   border-radius: 12px;
-  padding: 1.25rem;
-  border-left: 4px solid var(--accent-primary);
+  padding: 0.6rem 1.35rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-navy:hover,
+.btn-primary-navy:hover {
+  background-color: #1D3557;
+  border-color: #1D3557;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(20, 33, 61, 0.25);
+}
+
+/* Royal Blue Secondary Button */
+.btn-royal,
+.btn-secondary-royal {
+  background-color: #1D3557;
+  color: #FFFFFF !important;
+  border: 1px solid #1D3557;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.6rem 1.35rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-royal:hover,
+.btn-secondary-royal:hover {
+  background-color: #14213D;
+  border-color: #14213D;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(29, 53, 87, 0.25);
+}
+
+/* Royal Gold Accent Button */
+.btn-gold {
+  background-color: #D4A017;
+  color: #14213D !important;
+  border: 1px solid #D4A017;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 0.6rem 1.35rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-gold:hover {
+  background-color: #B8860B;
+  border-color: #B8860B;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+  box-shadow: var(--card-shadow-gold);
+}
+
+/* Outline Buttons */
+.btn-outline-navy {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.6rem 1.35rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-outline-navy:hover {
   background-color: var(--bg-tertiary);
-  margin-bottom: 1.25rem;
+  border-color: #14213D;
+  color: #14213D;
 }
 
-.notebook-callout-success {
-  border-left-color: var(--accent-success);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, transparent 100%);
-}
-
-.notebook-callout-purple {
-  border-left-color: var(--accent-purple);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, transparent 100%);
+[data-theme='dark'] .btn-outline-navy:hover {
+  background-color: var(--bg-tertiary);
+  border-color: #D4A017;
+  color: #D4A017;
 }
 
 /* Badges */
-.pocket-badge {
+.badge-gold {
+  background-color: var(--badge-gold-bg);
+  color: var(--badge-gold-text);
+  border: 1px solid var(--badge-gold-border);
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+}
+
+.badge-navy {
+  background-color: var(--badge-navy-bg);
+  color: var(--badge-navy-text);
+  border: 1px solid rgba(20, 33, 61, 0.15);
   font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
-  background-color: var(--badge-bg);
-  color: var(--badge-text);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-}
-
-/* Quick Search input trigger */
-.search-trigger-btn {
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  border-radius: 10px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.875rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: all 0.15s ease;
-  cursor: pointer;
+  gap: 0.35rem;
 }
 
-.search-trigger-btn:hover {
-  border-color: var(--accent-primary);
-  color: var(--text-primary);
+.badge-completed,
+.badge-success-theme {
+  background-color: var(--badge-success-bg);
+  color: var(--badge-success-text);
+  border: 1px solid rgba(46, 139, 87, 0.3);
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.keyboard-shortcut {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  padding: 0.1rem 0.4rem;
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-}
-
-/* Progress bar modern */
-.pocket-progress-track {
+/* Progress Bars */
+.progress-royal-track {
   width: 100%;
   height: 8px;
   background-color: var(--bg-tertiary);
@@ -207,31 +313,91 @@ code, pre, kbd {
   overflow: hidden;
 }
 
-.pocket-progress-fill {
+.progress-royal-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  background: linear-gradient(90deg, #1D3557 0%, #14213D 100%);
   transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Code Preview Box */
+[data-theme='dark'] .progress-royal-fill {
+  background: linear-gradient(90deg, #3B5998 0%, #D4A017 100%);
+}
+
+/* Sidebar Theme */
+.theme-sidebar {
+  background-color: var(--bg-sidebar);
+  color: #FFFFFF;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.theme-sidebar a {
+  color: #CBD5E1;
+  border-radius: 10px;
+  transition: all 0.15s ease;
+}
+
+.theme-sidebar a:hover {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.theme-sidebar a.active {
+  color: #D4A017;
+  background-color: rgba(212, 160, 23, 0.15);
+  border-left: 3px solid #D4A017;
+  font-weight: 600;
+}
+
+/* Callout Boxes */
+.callout-navy {
+  background-color: var(--bg-tertiary);
+  border-left: 4px solid #14213D;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+[data-theme='dark'] .callout-navy {
+  border-left-color: #D4A017;
+}
+
+.callout-gold {
+  background: linear-gradient(135deg, rgba(212, 160, 23, 0.08) 0%, rgba(212, 160, 23, 0.02) 100%);
+  border: 1px solid rgba(212, 160, 23, 0.3);
+  border-left: 4px solid #D4A017;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.callout-success {
+  background: linear-gradient(135deg, rgba(46, 139, 87, 0.08) 0%, transparent 100%);
+  border: 1px solid rgba(46, 139, 87, 0.25);
+  border-left: 4px solid #2E8B57;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Code Blocks */
 .pocket-code-box {
   background-color: var(--bg-code);
-  color: #e2e8f0;
+  color: #E2E8F0;
   border-radius: 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 
 .pocket-code-header {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(255, 255, 255, 0.05);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0.5rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #94A3B8;
 }
 
 .pocket-code-content {
@@ -242,125 +408,21 @@ code, pre, kbd {
   line-height: 1.6;
 }
 
-/* Interactive SVG Diagram Canvas */
-.diagram-canvas {
-  background: radial-gradient(circle at 50% 50%, var(--bg-card) 0%, var(--bg-primary) 100%);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 1.5rem;
-  min-height: 340px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Animation step pills */
-.step-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: var(--border-subtle);
-  transition: all 0.2s ease;
-}
-
-.step-dot.active {
-  background-color: var(--accent-primary);
-  transform: scale(1.3);
-  box-shadow: 0 0 10px var(--accent-primary);
-}
-
-/* Buttons */
-.btn-pocket-primary {
-  background-color: var(--accent-primary);
-  color: #ffffff;
-  border: none;
-  font-weight: 600;
-  border-radius: 10px;
-  padding: 0.55rem 1.25rem;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-pocket-primary:hover {
-  background-color: var(--accent-primary-hover);
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
-}
-
-.btn-pocket-outline {
-  background-color: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  font-weight: 500;
-  border-radius: 10px;
-  padding: 0.55rem 1.25rem;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-pocket-outline:hover {
-  border-color: var(--accent-primary);
-  background-color: var(--bg-tertiary);
-  color: var(--accent-primary);
-}
-
-/* Global Search Modal overlay */
-.command-palette-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-  z-index: 2000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 10vh;
-}
-
-.command-palette-dialog {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  width: 90%;
-  max-width: 640px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-  animation: modalSlideDown 0.2s ease-out;
-}
-
-@keyframes modalSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-16px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--border-subtle);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: #14213D;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiCopy, FiCheck, FiChevronRight } from 'react-icons/fi';
+import { Copy, Check, ChevronRight } from 'lucide-react';
 
 /**
  * Parses inline formatting like **bold text** and `inline code`.
@@ -30,10 +30,10 @@ export const formatInlineText = (text) => {
           key={match.index}
           className="font-monospace px-1.5 py-0.5 rounded mx-0.5 border"
           style={{
-            backgroundColor: 'rgba(0, 98, 255, 0.08)',
-            color: '#0062ff',
+            backgroundColor: 'rgba(29, 53, 87, 0.08)',
+            color: 'var(--color-secondary)',
             fontSize: '0.88em',
-            borderColor: 'rgba(0, 98, 255, 0.2)'
+            borderColor: 'rgba(29, 53, 87, 0.2)'
           }}
         >
           {token.slice(1, -1)}
@@ -54,7 +54,7 @@ export const formatInlineText = (text) => {
  * Renders structured technical content with prominent, styled bullet points.
  * Ensures points are not displayed as dense paragraphs, but as clean, readable bullet items.
  */
-export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' }) {
+export default function BulletPointsRenderer({ content, bulletColor = '#1D3557' }) {
   const [copiedIndex, setCopiedIndex] = useState(null);
 
   if (!content) return null;
@@ -75,31 +75,39 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
         if (part.startsWith('```')) {
           const lines = part.slice(3, -3).trim().split('\n');
           const lang = lines[0].trim().toLowerCase();
-          const code = (lang === 'java' || lang === 'sql' || lang === 'bash') ? lines.slice(1).join('\n') : lines.join('\n');
+          const code = (lang === 'java' || lang === 'sql' || lang === 'bash' || lang === 'javascript' || lang === 'html') ? lines.slice(1).join('\n') : lines.join('\n');
 
           return (
-            <div key={index} className="my-3 rounded-4 overflow-hidden border shadow-sm" style={{ backgroundColor: '#0f172a' }}>
+            <div
+              key={index}
+              className="my-3 overflow-hidden border shadow-sm"
+              style={{
+                backgroundColor: '#0F172A',
+                borderRadius: '12px',
+                borderColor: '#1E293B'
+              }}
+            >
               <div
-                className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom border-secondary border-opacity-25"
-                style={{ backgroundColor: '#1e293b' }}
+                className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom"
+                style={{ backgroundColor: '#14213D', borderColor: 'rgba(255, 255, 255, 0.1)' }}
               >
-                <span className="small font-monospace text-info fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>
-                  {lang || 'JAVA'}
+                <span className="small font-monospace text-accent fw-bold text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.04em' }}>
+                  {lang || 'TERMINAL / CODE'}
                 </span>
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-light border-0 py-1 px-2 d-flex align-items-center gap-1 small"
-                  style={{ fontSize: '0.75rem' }}
+                  style={{ fontSize: '0.75rem', borderRadius: '12px' }}
                   onClick={() => handleCopy(code, index)}
                 >
                   {copiedIndex === index ? (
                     <>
-                      <FiCheck className="text-success" />
+                      <Check size={14} className="text-success" />
                       <span className="text-success">Copied!</span>
                     </>
                   ) : (
                     <>
-                      <FiCopy />
+                      <Copy size={14} />
                       <span>Copy Code</span>
                     </>
                   )}
@@ -120,12 +128,16 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
             const dataRows = tableLines.slice(2).map(r => r.split('|').map(c => c.trim()).filter(Boolean));
 
             return (
-              <div key={index} className="table-responsive my-3 rounded-3 border shadow-sm">
+              <div
+                key={index}
+                className="table-responsive my-3 border shadow-sm"
+                style={{ borderRadius: '12px', borderColor: 'var(--border-color)' }}
+              >
                 <table className="table table-hover mb-0 align-middle">
                   <thead style={{ backgroundColor: 'var(--bg-secondary)' }}>
                     <tr>
                       {headers.map((h, hIdx) => (
-                        <th key={hIdx} className="fw-bold small py-2 px-3" style={{ color: 'var(--text-primary)' }}>
+                        <th key={hIdx} className="fw-bold small py-2 px-3" style={{ color: 'var(--color-primary)' }}>
                           {formatInlineText(h)}
                         </th>
                       ))}
@@ -157,32 +169,29 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
               const trimmed = block.trim();
               if (!trimmed) return null;
 
-              // Check for Headings
               if (trimmed.startsWith('### ')) {
                 return (
-                  <h4 key={bIdx} className="fw-bold mt-3 mb-1" style={{ color: 'var(--text-primary)', fontSize: '1.18rem' }}>
+                  <h4 key={bIdx} className="fw-bold mt-3 mb-1" style={{ color: 'var(--color-primary)', fontSize: '1.18rem' }}>
                     {trimmed.replace('### ', '')}
                   </h4>
                 );
               }
               if (trimmed.startsWith('#### ')) {
                 return (
-                  <h5 key={bIdx} className="fw-bold mt-2 mb-1" style={{ color: 'var(--text-primary)', fontSize: '1.02rem' }}>
+                  <h5 key={bIdx} className="fw-bold mt-2 mb-1" style={{ color: 'var(--color-primary)', fontSize: '1.02rem' }}>
                     {trimmed.replace('#### ', '')}
                   </h5>
                 );
               }
 
-              // Check for Blockquotes / Callouts
               if (trimmed.startsWith('> ')) {
                 return (
                   <div
                     key={bIdx}
-                    className="p-3 my-2 rounded-3 border-start border-4"
+                    className="p-3 my-2 border-start border-4 callout-navy"
                     style={{
-                      backgroundColor: 'rgba(0, 98, 255, 0.06)',
-                      borderColor: '#0062ff',
-                      color: 'var(--text-primary)'
+                      borderRadius: '0 12px 12px 0',
+                      borderLeftColor: '#D4A017 !important'
                     }}
                   >
                     {formatInlineText(trimmed.replace(/^> /gm, ''))}
@@ -190,7 +199,6 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
                 );
               }
 
-              // Split lines within this block to find bullet points
               const lines = trimmed.split('\n');
               const hasBullets = lines.some(l => l.trim().match(/^([-*•]|\d+\.)\s+/));
 
@@ -213,7 +221,7 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
                               <span
                                 className="badge rounded-pill mt-1 flex-shrink-0"
                                 style={{
-                                  backgroundColor: 'rgba(0, 98, 255, 0.12)',
+                                  backgroundColor: 'rgba(29, 53, 87, 0.12)',
                                   color: bulletColor,
                                   fontSize: '0.72rem',
                                   minWidth: '22px'
@@ -223,11 +231,11 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
                               </span>
                             ) : (
                               <span
-                                className="d-inline-flex align-items-center justify-content-center mt-1 flex-shrink-0 rounded-circle"
+                                className="d-inline-flex align-items-center justify-content-center mt-1.5 flex-shrink-0 rounded-circle"
                                 style={{
                                   width: '18px',
                                   height: '18px',
-                                  backgroundColor: 'rgba(0, 98, 255, 0.12)',
+                                  backgroundColor: 'rgba(29, 53, 87, 0.1)',
                                   color: bulletColor
                                 }}
                               >
@@ -241,7 +249,6 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
                         );
                       }
 
-                      // Ordinary text line preceding or following bullets
                       return (
                         <p key={lIdx} className="mb-1 fw-semibold" style={{ color: 'var(--text-primary)' }}>
                           {formatInlineText(trimmedLine)}
@@ -252,7 +259,6 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
                 );
               }
 
-              // Fallback for plain paragraph: check if it contains multiple sentences that should be bulletized
               return (
                 <p key={bIdx} className="mb-2" style={{ color: 'var(--text-secondary)', lineHeight: 1.65 }}>
                   {formatInlineText(trimmed)}
@@ -265,4 +271,3 @@ export default function BulletPointsRenderer({ content, bulletColor = '#0062ff' 
     </div>
   );
 }
-

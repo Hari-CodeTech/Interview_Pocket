@@ -2,6 +2,7 @@ package com.interviewpocket.service;
 
 import com.interviewpocket.dto.AuthRequest;
 import com.interviewpocket.dto.AuthResponse;
+import com.interviewpocket.dto.GoogleAuthRequest;
 import com.interviewpocket.dto.RegisterRequest;
 import com.interviewpocket.dto.UserDto;
 import com.interviewpocket.model.Role;
@@ -149,6 +150,99 @@ public class AuthService {
         // Generate JWT token for immediate access
         String jwt = tokenProvider.generateTokenFromUsername(user.getUsername());
 
+        return new AuthResponse(
+                jwt,
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getFullName(),
+                "ROLE_USER"
+        );
+    }
+
+    /**
+     * Authenticates or Registers a user using Google OAuth credentials.
+     * If user exists by email, signs them in immediately.
+     * If new user without password, prompts frontend to complete password setup.
+     * If password provided, creates account in MySQL with that password and returns JWT.
+     */
+    public Object googleAuth(GoogleAuthRequest request) {
+        if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("Google account email is required.");
+        }
+
+        String email = request.getEmail().trim().toLowerCase();
+        Optional<User> existingUserOpt = userRepository.findByEmail(email);
+
+        if (existingUserOpt.isPresent()) {
+            User user = existingUserOpt.get();
+            // If they provided a new password to set/update
+            if (request.getPassword() != null && request.getPassword().length() >= 6) {
+                user.setPassword(passwordEncoder.encode(request.getPassword()));
+                userRepository.save(user);
+            }
+            if ((user.getFullName() == null || user.getFullName().trim().isEmpty()) && request.getName() != null) {
+                user.setFullName(request.getName().trim());
+                userRepository.save(user);
+            }
+            logger.info("Existing Google user authenticated: id={}, email={}", user.getId(), user.getEmail());
+            String jwt = tokenProvider.generateTokenFromUsername(user.getUsername());
+            String primaryRole = user.getRole() != null ? user.getRole() : "ROLE_USER";
+            return new AuthResponse(
+                    jwt,
+                    user.getId(),
+                    user.getUsername(),
+                    user.getEmail(),
+                    user.getFullName(),
+                    primaryRole
+            );
+        }
+
+        // New Google user: if no password provided yet, request password setup
+        if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+            String name = (request.getName() != null && !request.getName().trim().isEmpty())
+                    ? request.getName().trim()
+                    : email.split("@")[0];
+            Map<String, Object> prompt = new HashMap<>();
+            prompt.put("isNewUser", true);
+            prompt.put("email", email);
+            prompt.put("name", name);
+            prompt.put("googleId", request.getGoogleId());
+            prompt.put("picture", request.getPicture());
+            return prompt;
+        }
+
+        // New Google user with password supplied
+        String fullName = (request.getName() != null && !request.getName().trim().isEmpty())
+                ? request.getName().trim()
+                : email.split("@")[0];
+
+        String prefix = email.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "");
+        if (prefix.isEmpty()) {
+            prefix = "google_user";
+        }
+        String username = prefix + "_g" + (100 + secureRandom.nextInt(900));
+        if (userRepository.existsByUsername(username)) {
+            username = username + "_" + (100 + secureRandom.nextInt(900));
+        }
+
+        User user = new User(
+                username,
+                email,
+                passwordEncoder.encode(request.getPassword().trim()),
+                fullName
+        );
+        user.setRole("ROLE_USER");
+        user.setIsEmailVerified(true);
+
+        Role userRole = roleRepository.findByName("ROLE_USER")
+                .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
+        user.setRoles(Set.of(userRole));
+
+        user = userRepository.save(user);
+        logger.info("Registered new Google user with custom password: id={}, email={}, username={}", user.getId(), user.getEmail(), user.getUsername());
+
+        String jwt = tokenProvider.generateTokenFromUsername(user.getUsername());
         return new AuthResponse(
                 jwt,
                 user.getId(),

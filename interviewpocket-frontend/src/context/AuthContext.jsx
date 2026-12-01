@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loginApi, registerApi, getMeApi } from '../services/authService';
+import { loginApi, registerApi, googleAuthApi, getMeApi } from '../services/authService';
 
 const AuthContext = createContext();
 
@@ -88,6 +88,27 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const loginWithGoogle = async (googleProfile) => {
+    const data = await googleAuthApi(googleProfile);
+    if (data.isNewUser) {
+      return data;
+    }
+    const jwtToken = data.token;
+    const userData = {
+      id: data.id,
+      fullName: data.fullName,
+      email: data.email,
+      role: data.role || (data.roles && data.roles[0]) || 'ROLE_USER'
+    };
+
+    if (jwtToken) {
+      localStorage.setItem('interviewpocket_token', jwtToken);
+      setToken(jwtToken);
+      setUser(userData);
+    }
+    return data;
+  };
+
   const logout = () => {
     localStorage.removeItem('interviewpocket_token');
     sessionStorage.removeItem('interviewpocket_token');
@@ -108,6 +129,7 @@ export function AuthProvider({ children }) {
         isAdmin,
         login,
         register,
+        loginWithGoogle,
         logout
       }}
     >
