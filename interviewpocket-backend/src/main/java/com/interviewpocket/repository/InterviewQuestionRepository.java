@@ -12,6 +12,8 @@ public interface InterviewQuestionRepository extends JpaRepository<InterviewQues
     List<InterviewQuestion> findByTopicIdAndApprovalStatusOrderByDisplayOrderAsc(Long topicId, String approvalStatus);
     List<InterviewQuestion> findByTopicIdAndApprovalStatus(Long topicId, String approvalStatus);
     long countByTopicIdAndApprovalStatus(Long topicId, String approvalStatus);
+    long countByApprovalStatus(String approvalStatus);
+    List<InterviewQuestion> findByApprovalStatusOrderByIdDesc(String approvalStatus);
     List<InterviewQuestion> findBySubjectIdAndDifficultyOrderByDisplayOrderAsc(Long subjectId, String difficulty);
     List<InterviewQuestion> findBySubjectIdAndIsFrequentlyAskedTrueOrderByDisplayOrderAsc(Long subjectId);
     List<InterviewQuestion> findBySubjectIdAndIsImportantTrueOrderByDisplayOrderAsc(Long subjectId);

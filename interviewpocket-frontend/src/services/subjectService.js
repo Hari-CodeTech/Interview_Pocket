@@ -128,3 +128,22 @@ export const updateCardProgressApi = async (userId, topicId, cardType, completed
   });
   return response.data;
 };
+
+export const getUserProgressApi = async (userId) => {
+  const response = await api.get(`/progress/user/${userId}`);
+  return response.data;
+};
+
+export const recordTopicVisitApi = async (userId, topicId) => {
+  try {
+    const response = await api.post('/progress/card', {
+      userId,
+      topicId,
+      cardType: 'visit',
+      completed: false
+    });
+    return response.data;
+  } catch {
+    return null;
+  }
+};

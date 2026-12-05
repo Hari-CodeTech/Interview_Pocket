@@ -26,9 +26,16 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return user.getRoles().stream()
+        java.util.Set<GrantedAuthority> authorities = user.getRoles().stream()
                 .map(r -> new SimpleGrantedAuthority(r.getName()))
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        if (user.getRole() != null && !user.getRole().isBlank()) {
+            authorities.add(new SimpleGrantedAuthority(user.getRole().trim()));
+        }
+        if (authorities.isEmpty()) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+        }
+        return authorities;
     }
 
     @Override

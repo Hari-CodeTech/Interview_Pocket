@@ -474,8 +474,18 @@ public class MockInterviewEvaluationService {
         String tech = technology != null ? technology.toLowerCase(Locale.ROOT) : "core java";
         Long subjectId = 1L;
         String subjectSlug = "core-java";
-        if (tech.contains("html") || tech.contains("css") || tech.contains("javascript")
-                || tech.contains("react") || tech.contains("frontend")) {
+        if (tech.contains("react")) {
+            subjectId = 3L;
+            subjectSlug = "react";
+        } else if (tech.contains("mysql") || tech.contains("sql")) {
+            subjectId = 5L;
+            subjectSlug = "mysql";
+        } else if (tech.contains("advanced java") || tech.contains("spring") || tech.contains("hibernate")
+                || tech.contains("jdbc") || tech.contains("servlet") || tech.contains("jsp")) {
+            subjectId = 4L;
+            subjectSlug = "advanced-java";
+        } else if (tech.contains("html") || tech.contains("css") || tech.contains("javascript")
+                || tech.contains("frontend")) {
             subjectId = 2L;
             subjectSlug = "frontend";
         }

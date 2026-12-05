@@ -14,11 +14,14 @@ import {
   UserPlus,
   ChevronDown,
   BookOpen,
-  Video
+  Video,
+  Shield,
+  Code2
 } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const isAdmin = user?.role === 'ROLE_ADMIN';
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -201,6 +204,42 @@ export default function Navbar() {
                   <span className="badge-gold ms-1" style={{ fontSize: '0.65rem', padding: '1px 5px' }}>LIVE</span>
                 </Link>
 
+                <Link
+                  to="/problem-solving"
+                  className="px-3 py-2 text-decoration-none d-flex align-items-center gap-1.5"
+                  style={{
+                    fontSize: '0.9rem',
+                    fontWeight: isActive('/problem-solving') ? 600 : 500,
+                    color: isActive('/problem-solving') ? '#14213D' : 'var(--text-secondary)',
+                    borderBottom: isActive('/problem-solving') ? '2px solid #D4A017' : '2px solid transparent',
+                    borderRadius: '6px 6px 0 0',
+                    backgroundColor: isActive('/problem-solving') ? 'rgba(212, 160, 23, 0.08)' : 'transparent',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <Code2 size={16} color={isActive('/problem-solving') ? '#D4A017' : 'currentColor'} />
+                  <span>Coding</span>
+                </Link>
+
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="px-3 py-2 text-decoration-none d-flex align-items-center gap-1.5"
+                    style={{
+                      fontSize: '0.9rem',
+                      fontWeight: isActive('/admin') ? 600 : 500,
+                      color: isActive('/admin') ? '#14213D' : 'var(--text-secondary)',
+                      borderBottom: isActive('/admin') ? '2px solid #D4A017' : '2px solid transparent',
+                      borderRadius: '6px 6px 0 0',
+                      backgroundColor: isActive('/admin') ? 'rgba(212, 160, 23, 0.08)' : 'transparent',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    <Shield size={16} color="#D4A017" />
+                    <span>Admin</span>
+                  </Link>
+                )}
+
                 {/* User Profile Dropdown */}
                 <div className="position-relative ms-2" ref={profileDropdownRef}>
                   <button
@@ -269,7 +308,7 @@ export default function Navbar() {
                         </div>
                       </div>
 
-                      {/* Dropdown Items: Profile & Logout */}
+                      {/* Dropdown Items: Profile, Admin (if ROLE_ADMIN) & Logout */}
                       <Link
                         to="/dashboard"
                         onClick={() => setIsProfileOpen(false)}
@@ -279,6 +318,18 @@ export default function Navbar() {
                         <User size={15} style={{ color: '#D4A017' }} />
                         <span>Profile & Stats</span>
                       </Link>
+
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setIsProfileOpen(false)}
+                          className="dropdown-item py-2 px-3 rounded-2 small d-flex align-items-center gap-2 mb-1"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          <Shield size={15} style={{ color: '#D4A017' }} />
+                          <span>Admin Portal</span>
+                        </Link>
+                      )}
 
                       <button
                         type="button"
@@ -414,6 +465,32 @@ export default function Navbar() {
                     <Video size={18} color="#D4A017" />
                     <span>Virtual Mock Interview</span>
                   </Link>
+
+                  <Link
+                    to="/problem-solving"
+                    className="px-3 py-2 rounded-3 text-decoration-none fw-medium d-flex align-items-center gap-2"
+                    style={{
+                      color: isActive('/problem-solving') ? '#14213D' : 'var(--text-primary)',
+                      backgroundColor: isActive('/problem-solving') ? 'rgba(212, 160, 23, 0.1)' : 'transparent'
+                    }}
+                  >
+                    <Code2 size={18} color="#D4A017" />
+                    <span>Problem Solving Studio</span>
+                  </Link>
+
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      className="px-3 py-2 rounded-3 text-decoration-none fw-medium d-flex align-items-center gap-2"
+                      style={{
+                        color: isActive('/admin') ? '#14213D' : 'var(--text-primary)',
+                        backgroundColor: isActive('/admin') ? 'rgba(212, 160, 23, 0.1)' : 'transparent'
+                      }}
+                    >
+                      <Shield size={18} color="#D4A017" />
+                      <span>Admin Portal</span>
+                    </Link>
+                  )}
 
                   <div className="border-top my-2 pt-2" style={{ borderColor: 'var(--border-color)' }}>
                     <div className="px-3 py-1 small text-muted">

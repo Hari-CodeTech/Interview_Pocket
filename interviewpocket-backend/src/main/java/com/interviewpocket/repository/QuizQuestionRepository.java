@@ -15,8 +15,11 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
     List<QuizQuestion> findBySubjectIdAndDifficulty(Long subjectId, String difficulty);
     List<QuizQuestion> findBySubjectIdAndCategoryAndDifficulty(Long subjectId, String category, String difficulty);
 
+    List<QuizQuestion> findByTopicId(Long topicId);
     List<QuizQuestion> findByTopicIdAndApprovalStatus(Long topicId, String approvalStatus);
     long countByTopicIdAndApprovalStatus(Long topicId, String approvalStatus);
+    long countByApprovalStatus(String approvalStatus);
+    List<QuizQuestion> findByApprovalStatusOrderByIdDesc(String approvalStatus);
 
     @Query("SELECT q FROM QuizQuestion q WHERE " +
            "(q.approvalStatus IS NULL OR q.approvalStatus = 'APPROVED') AND " +

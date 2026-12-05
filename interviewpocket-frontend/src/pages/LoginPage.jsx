@@ -208,11 +208,11 @@ export default function LoginPage() {
         className="w-100 shadow-sm"
         style={{
           maxWidth: '460px',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '16px',
-          border: '1px solid #E2E8F0',
-          padding: '40px 34px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05)'
+          border: '1px solid var(--border-color)',
+          padding: 'clamp(24px, 5vw, 40px) clamp(18px, 4vw, 34px)',
+          boxShadow: 'var(--card-shadow)'
         }}
       >
         {/* Top Logo & Title (Image 1) */}
@@ -220,7 +220,7 @@ export default function LoginPage() {
           <div className="d-flex justify-content-center">
             <AppLogo />
           </div>
-          <h2 className="fw-bold mb-1" style={{ color: '#0F172A', fontSize: '1.65rem', letterSpacing: '-0.02em' }}>
+          <h2 className="fw-bold mb-1" style={{ color: 'var(--text-primary)', fontSize: '1.65rem', letterSpacing: '-0.02em' }}>
             Login
           </h2>
           <p className="text-muted small mb-0">Sign in to your account</p>
@@ -230,30 +230,42 @@ export default function LoginPage() {
         <div
           className="p-2.5 mb-3 border d-flex align-items-center justify-content-between flex-wrap gap-2"
           style={{
-            backgroundColor: '#F8FAFC',
-            borderColor: '#E2E8F0',
+            backgroundColor: 'var(--bg-tertiary)',
+            borderColor: 'var(--border-color)',
             borderRadius: '10px'
           }}
         >
           <div className="d-flex align-items-center gap-1.5">
             <Sparkles size={15} color="#D4A017" />
-            <span className="small fw-semibold" style={{ color: '#334155', fontSize: '0.78rem' }}>
+            <span className="small fw-semibold" style={{ color: 'var(--text-primary)', fontSize: '0.78rem' }}>
               Quick Demo:
             </span>
           </div>
           <div className="d-flex gap-1.5">
             <button
               type="button"
-              className="btn btn-sm py-0.5 px-2 text-dark fw-bold border-0"
-              style={{ backgroundColor: '#E2E8F0', fontSize: '0.75rem', borderRadius: '6px' }}
+              className="btn btn-sm py-0.5 px-2 fw-bold border"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+                fontSize: '0.75rem',
+                borderRadius: '6px'
+              }}
               onClick={() => handleAutofill('dev@interviewpocket.com', 'dev123')}
             >
               Developer
             </button>
             <button
               type="button"
-              className="btn btn-sm py-0.5 px-2 text-dark fw-bold border-0"
-              style={{ backgroundColor: '#E2E8F0', fontSize: '0.75rem', borderRadius: '6px' }}
+              className="btn btn-sm py-0.5 px-2 fw-bold border"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+                fontSize: '0.75rem',
+                borderRadius: '6px'
+              }}
               onClick={() => handleAutofill('admin@interviewpocket.com', 'admin123')}
             >
               Admin
@@ -296,11 +308,11 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} noValidate>
           {/* Email Address */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Email Address *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <Mail size={16} />
               </span>
               <input
@@ -311,8 +323,8 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -321,11 +333,11 @@ export default function LoginPage() {
 
           {/* Password */}
           <div className="mb-2">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Password *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <Lock size={16} />
               </span>
               <input
@@ -336,8 +348,8 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -346,9 +358,9 @@ export default function LoginPage() {
                 className="btn btn-outline-secondary"
                 onClick={() => setShowPassword(!showPassword)}
                 style={{
-                  borderColor: '#CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#64748B'
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)'
                 }}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -394,11 +406,11 @@ export default function LoginPage() {
 
         {/* Divider OR (Image 1) */}
         <div className="d-flex align-items-center my-3">
-          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
           <span className="px-3 text-secondary small fw-bold" style={{ fontSize: '0.74rem' }}>
             OR
           </span>
-          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
         </div>
 
         {/* Continue with Google Button (Image 1, 3, 4) */}
@@ -408,9 +420,9 @@ export default function LoginPage() {
             className="w-100 py-2.5 d-flex align-items-center justify-content-center gap-2 mb-4 border"
             style={{
               borderRadius: '24px',
-              borderColor: '#CBD5E1',
-              backgroundColor: '#F8FAFC',
-              color: '#64748B',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-tertiary)',
+              color: 'var(--text-secondary)',
               fontSize: '0.9rem',
               height: '46px'
             }}
@@ -427,8 +439,8 @@ export default function LoginPage() {
             style={{
               borderRadius: '24px',
               borderColor: '#0B63E5',
-              backgroundColor: '#F0F7FF',
-              color: '#0F172A',
+              backgroundColor: 'var(--bg-tertiary)',
+              color: 'var(--text-primary)',
               height: '48px'
             }}
           >
@@ -455,12 +467,12 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleStartGoogleAuth}
-            className="btn w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-4 shadow-sm transition-all"
+            className="btn w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-4 shadow-sm border transition-all"
             style={{
               borderRadius: '24px',
-              borderColor: '#CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
               fontSize: '0.92rem',
               fontWeight: 500,
               height: '46px'
@@ -472,7 +484,7 @@ export default function LoginPage() {
         )}
 
         {/* Bottom Link to Register (Image 1) */}
-        <div className="text-center pt-2 border-top" style={{ borderColor: '#E2E8F0' }}>
+        <div className="text-center pt-2 border-top" style={{ borderColor: 'var(--border-color)' }}>
           <span className="text-secondary small">Don't have an account? </span>
           <Link
             to="/register"

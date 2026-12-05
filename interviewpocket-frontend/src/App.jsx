@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import AdminRoute from './components/common/AdminRoute';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import LoginPage from './pages/LoginPage';
@@ -13,11 +14,17 @@ import DashboardPage from './pages/DashboardPage';
 import CoreJavaPage from './pages/CoreJavaPage';
 import SubjectsPage from './pages/SubjectsPage';
 import SubjectDetailPage from './pages/SubjectDetailPage';
+import MySQLQueryBoxPage from './pages/MySQLQueryBoxPage';
 import TopicDetailPage from './pages/TopicDetailPage';
 import GoogleAuthPopupPage from './pages/GoogleAuthPopupPage';
 import MockInterviewConfigPage from './pages/MockInterviewConfigPage';
 import VirtualInterviewRoomPage from './pages/VirtualInterviewRoomPage';
 import MockInterviewReportPage from './pages/MockInterviewReportPage';
+import AdminPortalPage from './pages/AdminPortalPage';
+import ProblemSolvingDashboardPage from './pages/ProblemSolvingDashboardPage';
+import ProblemListPage from './pages/ProblemListPage';
+import ProblemWorkspacePage from './pages/ProblemWorkspacePage';
+import ProblemAssessmentsPage from './pages/ProblemAssessmentsPage';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -109,6 +116,47 @@ function AppContent() {
                   }
                 />
                 <Route
+                  path="/subjects/mysql/query-box"
+                  element={
+                    <ProtectedRoute>
+                      <MySQLQueryBoxPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/subjects/problem-solving" element={<Navigate to="/problem-solving" replace />} />
+                <Route
+                  path="/problem-solving"
+                  element={
+                    <ProtectedRoute>
+                      <ProblemSolvingDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/problem-solving/problems"
+                  element={
+                    <ProtectedRoute>
+                      <ProblemListPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/problem-solving/problems/:slug"
+                  element={
+                    <ProtectedRoute>
+                      <ProblemWorkspacePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/problem-solving/assessments"
+                  element={
+                    <ProtectedRoute>
+                      <ProblemAssessmentsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/subjects/:slug"
                   element={
                     <ProtectedRoute>
@@ -156,6 +204,16 @@ function AppContent() {
                     <ProtectedRoute>
                       <MockInterviewReportPage />
                     </ProtectedRoute>
+                  }
+                />
+
+                {/* Admin Maintenance Portal */}
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminRoute>
+                      <AdminPortalPage />
+                    </AdminRoute>
                   }
                 />
 

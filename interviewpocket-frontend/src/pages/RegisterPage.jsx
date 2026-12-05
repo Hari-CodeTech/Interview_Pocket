@@ -245,11 +245,11 @@ export default function RegisterPage() {
         className="w-100 shadow-sm"
         style={{
           maxWidth: '480px',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '16px',
-          border: '1px solid #E2E8F0',
-          padding: '40px 34px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05)'
+          border: '1px solid var(--border-color)',
+          padding: 'clamp(24px, 5vw, 40px) clamp(18px, 4vw, 34px)',
+          boxShadow: 'var(--card-shadow)'
         }}
       >
         {/* Brand & Heading */}
@@ -260,7 +260,7 @@ export default function RegisterPage() {
           <h2
             className="fw-bold mb-1"
             style={{
-              color: '#0F172A',
+              color: 'var(--text-primary)',
               fontSize: '1.65rem',
               letterSpacing: '-0.02em'
             }}
@@ -276,14 +276,14 @@ export default function RegisterPage() {
         <div
           className="mb-3 p-2.5 d-flex align-items-center justify-content-between flex-wrap gap-2 border"
           style={{
-            backgroundColor: '#F8FAFC',
-            borderColor: '#E2E8F0',
+            backgroundColor: 'var(--bg-tertiary)',
+            borderColor: 'var(--border-color)',
             borderRadius: '10px'
           }}
         >
           <div className="d-flex align-items-center gap-1.5">
             <Sparkles size={15} color="#D4A017" />
-            <span className="small fw-semibold" style={{ color: '#334155', fontSize: '0.78rem' }}>
+            <span className="small fw-semibold" style={{ color: 'var(--text-primary)', fontSize: '0.78rem' }}>
               Fast Test Demo?
             </span>
           </div>
@@ -385,12 +385,12 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={handleStartGoogleAuth}
-            className="btn w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-3 shadow-sm transition-all"
+            className="btn w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-3 shadow-sm border transition-all"
             style={{
               borderRadius: '24px',
-              borderColor: '#CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#1E293B',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
               fontSize: '0.92rem',
               fontWeight: 500,
               height: '46px'
@@ -403,22 +403,22 @@ export default function RegisterPage() {
 
         {/* Divider */}
         <div className="d-flex align-items-center my-3">
-          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
           <span className="px-3 text-secondary small fw-bold" style={{ fontSize: '0.74rem' }}>
             OR REGISTER WITH EMAIL
           </span>
-          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: '#E2E8F0' }} />
+          <div className="flex-grow-1" style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
         </div>
 
         {/* Registration Form */}
         <form onSubmit={handleSubmit} noValidate>
           {/* 1. Name */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Full Name *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <User size={16} />
               </span>
               <input
@@ -429,8 +429,8 @@ export default function RegisterPage() {
                 onChange={(e) => setFullName(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -439,11 +439,11 @@ export default function RegisterPage() {
 
           {/* 2. Email */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Email Address *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <Mail size={16} />
               </span>
               <input
@@ -454,8 +454,8 @@ export default function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -464,11 +464,11 @@ export default function RegisterPage() {
 
           {/* 3. Password */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Password *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <Lock size={16} />
               </span>
               <input
@@ -479,8 +479,8 @@ export default function RegisterPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -489,9 +489,9 @@ export default function RegisterPage() {
                 className="btn btn-outline-secondary"
                 onClick={() => setShowPassword(!showPassword)}
                 style={{
-                  borderColor: '#CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#64748B'
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)'
                 }}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -501,11 +501,11 @@ export default function RegisterPage() {
 
           {/* 4. Confirm Password / Create Password */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Confirm Password *
             </label>
             <div className="input-group">
-              <span className="input-group-text bg-white" style={{ borderColor: '#CBD5E1', color: '#64748B' }}>
+              <span className="input-group-text" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
                 <ShieldCheck size={16} />
               </span>
               <input
@@ -516,8 +516,8 @@ export default function RegisterPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -526,9 +526,9 @@ export default function RegisterPage() {
                 className="btn btn-outline-secondary"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 style={{
-                  borderColor: '#CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#64748B'
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)'
                 }}
               >
                 {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -545,7 +545,7 @@ export default function RegisterPage() {
               checked={agreeTerms}
               onChange={(e) => setAgreeTerms(e.target.checked)}
               style={{
-                borderColor: '#CBD5E1',
+                borderColor: 'var(--border-color)',
                 cursor: 'pointer'
               }}
             />
@@ -554,7 +554,7 @@ export default function RegisterPage() {
               htmlFor="agreeTerms"
               style={{ fontSize: '0.84rem', cursor: 'pointer' }}
             >
-              I agree to the <span style={{ color: '#0F172A', fontWeight: 600 }}>Terms of Service</span> and <span style={{ color: '#0F172A', fontWeight: 600 }}>Privacy Policy</span>.
+              I agree to the <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Terms of Service</span> and <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Privacy Policy</span>.
             </label>
           </div>
 

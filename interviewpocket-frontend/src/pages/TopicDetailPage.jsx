@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getSubjectBySlugApi, getTopicsBySubjectIdApi } from '../services/subjectService';
+import { useAuth } from '../context/AuthContext';
+import { getSubjectBySlugApi, getTopicsBySubjectIdApi, recordTopicVisitApi } from '../services/subjectService';
 import TopicNotesReader from '../components/topic/TopicNotesReader';
 import TopicInterviewQuestions from '../components/topic/TopicInterviewQuestions';
 import TopicQuizSystem from '../components/topic/TopicQuizSystem';
@@ -19,6 +20,7 @@ import { SiSpringboot } from 'react-icons/si';
 export default function TopicDetailPage() {
   const { slug, topicSlug, section } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [subject, setSubject] = useState(null);
   const [topic, setTopic] = useState(null);
@@ -43,6 +45,9 @@ export default function TopicDetailPage() {
         const currentTopic = topics.find((t) => t.slug === topicSlug || t.id?.toString() === topicSlug);
         if (!currentTopic) return;
         setTopic(currentTopic);
+        if (user?.id && currentTopic.id) {
+          recordTopicVisitApi(user.id, currentTopic.id);
+        }
       } catch (err) {
         console.error('Failed to load topic details:', err);
       } finally {
@@ -52,7 +57,7 @@ export default function TopicDetailPage() {
 
     loadTopicData();
     return () => { isMounted = false; };
-  }, [slug, topicSlug]);
+  }, [slug, topicSlug, user?.id]);
 
   if (loading) {
     return (
@@ -121,7 +126,15 @@ export default function TopicDetailPage() {
       >
         {/* Subject Name Badge */}
         <div className="badge-gold mb-3">
-          {slug === 'frontend' || subject?.slug === 'frontend' ? <FaHtml5 size={13} /> : <FaJava size={13} />}
+          {slug === 'frontend' || subject?.slug === 'frontend'
+            ? <FaHtml5 size={13} />
+            : slug === 'react' || subject?.slug === 'react'
+              ? <FaReact size={13} />
+              : slug === 'advanced-java' || subject?.slug === 'advanced-java'
+                ? <SiSpringboot size={13} />
+                : slug === 'mysql' || subject?.slug === 'mysql'
+                  ? <FaDatabase size={13} />
+                  : <FaJava size={13} />}
           <span>{subjectName}</span>
         </div>
 

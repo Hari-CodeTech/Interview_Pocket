@@ -9,6 +9,7 @@ import java.util.Optional;
 @Repository
 public interface TopicProgressRepository extends JpaRepository<TopicProgress, Long> {
     List<TopicProgress> findByUserId(Long userId);
+    List<TopicProgress> findTop6ByUserIdOrderByLastReviewedAtDesc(Long userId);
     Optional<TopicProgress> findByUserIdAndTopicId(Long userId, Long topicId);
     Long countByUserIdAndIsCompletedTrue(Long userId);
 }

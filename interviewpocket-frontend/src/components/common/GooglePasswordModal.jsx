@@ -51,10 +51,10 @@ export default function GooglePasswordModal({
         className="w-100 shadow-2xl p-4 p-md-5 text-center position-relative"
         style={{
           maxWidth: '480px',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--bg-card)',
           borderRadius: '20px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          border: '1px solid rgba(226, 232, 240, 0.8)'
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+          border: '1px solid var(--border-color)'
         }}
       >
         {/* User Google Avatar with Blue Glow Ring (Image 4) */}
@@ -70,7 +70,7 @@ export default function GooglePasswordModal({
               fontSize: '2rem',
               fontWeight: 700,
               boxShadow: '0 0 0 5px rgba(11, 99, 229, 0.18)',
-              border: '3px solid #FFFFFF'
+              border: '3px solid var(--bg-card)'
             }}
           >
             {initial}
@@ -78,7 +78,7 @@ export default function GooglePasswordModal({
         </div>
 
         {/* Title & Subtitle */}
-        <h4 className="fw-bold mb-1" style={{ color: '#0F172A', fontSize: '1.45rem', letterSpacing: '-0.02em' }}>
+        <h4 className="fw-bold mb-1" style={{ color: 'var(--text-primary)', fontSize: '1.45rem', letterSpacing: '-0.02em' }}>
           Set Your Account Password
         </h4>
         <div className="text-secondary small mb-2" style={{ fontSize: '0.88rem' }}>
@@ -109,13 +109,13 @@ export default function GooglePasswordModal({
         <form onSubmit={handleSubmit} noValidate className="text-start">
           {/* New Password */}
           <div className="mb-3">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               New Password *
             </label>
             <div className="input-group">
               <span
-                className="input-group-text bg-white"
-                style={{ borderColor: '#CBD5E1', color: '#64748B' }}
+                className="input-group-text"
+                style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
               >
                 <Lock size={16} />
               </span>
@@ -127,8 +127,8 @@ export default function GooglePasswordModal({
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -137,9 +137,9 @@ export default function GooglePasswordModal({
                 className="btn btn-outline-secondary"
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 style={{
-                  borderColor: '#CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#64748B'
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)'
                 }}
               >
                 {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -149,13 +149,13 @@ export default function GooglePasswordModal({
 
           {/* Confirm Password */}
           <div className="mb-4">
-            <label className="form-label small fw-semibold" style={{ color: '#1E293B' }}>
+            <label className="form-label small fw-semibold" style={{ color: 'var(--text-primary)' }}>
               Confirm Password *
             </label>
             <div className="input-group">
               <span
-                className="input-group-text bg-white"
-                style={{ borderColor: '#CBD5E1', color: '#64748B' }}
+                className="input-group-text"
+                style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
               >
                 <Lock size={16} />
               </span>
@@ -167,8 +167,8 @@ export default function GooglePasswordModal({
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 style={{
-                  borderColor: '#CBD5E1',
-                  color: '#0F172A',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
                   padding: '10px 14px'
                 }}
               />
@@ -177,9 +177,9 @@ export default function GooglePasswordModal({
                 className="btn btn-outline-secondary"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 style={{
-                  borderColor: '#CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#64748B'
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)'
                 }}
               >
                 {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}

@@ -48,42 +48,42 @@ export default function SubjectsPage() {
       case 'react':
         return {
           icon: <FaReact size={28} color="#61DAFB" />,
-          color: '#1D3557',
-          badgeText: 'Coming Soon',
-          topicsText: 'In Development',
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
+          topicsText: '20 Topics • 5 Modules',
           category: 'Web',
-          isReady: false,
-          buttonText: 'Coming Soon'
+          isReady: true,
+          buttonText: 'Explore 5 Modules'
         };
       case 'advanced-java':
         return {
           icon: <SiSpringboot size={28} color="#6DB33F" />,
-          color: '#1D3557',
-          badgeText: 'Coming Soon',
-          topicsText: 'In Development',
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
+          topicsText: '36 Topics • 11 Modules',
           category: 'Backend',
-          isReady: false,
-          buttonText: 'Coming Soon'
+          isReady: true,
+          buttonText: 'Explore 11 Modules'
         };
       case 'mysql':
         return {
           icon: <SiMysql size={32} color="#00758F" />,
-          color: '#1D3557',
-          badgeText: 'Coming Soon',
-          topicsText: 'In Development',
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
+          topicsText: '24 Topics • 7 Modules',
           category: 'Database',
-          isReady: false,
-          buttonText: 'Coming Soon'
+          isReady: true,
+          buttonText: 'Explore 7 Modules'
         };
       case 'problem-solving':
         return {
           icon: <SiLeetcode size={28} color="#FFA116" />,
-          color: '#1D3557',
-          badgeText: 'Coming Soon',
-          topicsText: 'In Development',
+          color: '#14213D',
+          badgeText: 'Active Curriculum',
+          topicsText: '24 Problems • 12 Categories',
           category: 'Algorithms',
-          isReady: false,
-          buttonText: 'Coming Soon'
+          isReady: true,
+          buttonText: 'Open Coding Studio'
         };
       default:
         return {

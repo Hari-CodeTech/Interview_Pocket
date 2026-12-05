@@ -35,8 +35,13 @@ public class RagVectorStoreService {
             this.similarityScore = similarityScore;
         }
 
-        public RagNoteChunk getChunk() { return chunk; }
-        public double getSimilarityScore() { return similarityScore; }
+        public RagNoteChunk getChunk() {
+            return chunk;
+        }
+
+        public double getSimilarityScore() {
+            return similarityScore;
+        }
     }
 
     public static class RagContextResult {
@@ -46,7 +51,8 @@ public class RagVectorStoreService {
         private final String sourceSummary;
         private final String limitationNote;
 
-        public RagContextResult(String contextText, boolean grounded, int chunkCount, String sourceSummary, String limitationNote) {
+        public RagContextResult(String contextText, boolean grounded, int chunkCount, String sourceSummary,
+                String limitationNote) {
             this.contextText = contextText;
             this.grounded = grounded;
             this.chunkCount = chunkCount;
@@ -54,18 +60,32 @@ public class RagVectorStoreService {
             this.limitationNote = limitationNote;
         }
 
-        public String getContextText() { return contextText; }
-        public boolean isGrounded() { return grounded; }
-        public int getChunkCount() { return chunkCount; }
-        public String getSourceSummary() { return sourceSummary; }
-        public String getLimitationNote() { return limitationNote; }
+        public String getContextText() {
+            return contextText;
+        }
+
+        public boolean isGrounded() {
+            return grounded;
+        }
+
+        public int getChunkCount() {
+            return chunkCount;
+        }
+
+        public String getSourceSummary() {
+            return sourceSummary;
+        }
+
+        public String getLimitationNote() {
+            return limitationNote;
+        }
     }
 
     public RagVectorStoreService(RagNoteChunkRepository chunkRepository,
-                                 NoteRepository noteRepository,
-                                 TopicRepository topicRepository,
-                                 RagChunkingService chunkingService,
-                                 RagEmbeddingService embeddingService) {
+            NoteRepository noteRepository,
+            TopicRepository topicRepository,
+            RagChunkingService chunkingService,
+            RagEmbeddingService embeddingService) {
         this.chunkRepository = chunkRepository;
         this.noteRepository = noteRepository;
         this.topicRepository = topicRepository;
@@ -81,15 +101,16 @@ public class RagVectorStoreService {
         Topic topic = topicRepository.findById(topicId)
                 .orElseThrow(() -> new IllegalArgumentException("Topic not found with id: " + topicId));
 
-        if (topic.getSubject() == null || topic.getSubject().getId() != 2L) {
-            throw new IllegalStateException("RAG Pilot restriction: Content generation is strictly limited to the Frontend subject.");
+        if (topic.getSubject() == null || topic.getSubject().getId() == null) {
+            throw new IllegalStateException("Topic must belong to a valid Subject before RAG ingestion.");
         }
 
         Note note = noteRepository.findByTopicId(topicId)
                 .orElseThrow(() -> new IllegalArgumentException("No note found for topic: " + topic.getTitle()));
 
         if (note.getIsApproved() != null && !note.getIsApproved()) {
-            throw new IllegalStateException("Cannot ingest unapproved notes into RAG vector store for topic: " + topic.getTitle());
+            throw new IllegalStateException(
+                    "Cannot ingest unapproved notes into RAG vector store for topic: " + topic.getTitle());
         }
 
         // 1. Chunk the approved note
@@ -110,12 +131,14 @@ public class RagVectorStoreService {
         }
 
         chunkRepository.saveAll(chunksToSave);
-        log.info("Successfully ingested {} RAG note chunks for topic '{}' (ID: {})", chunksToSave.size(), topic.getTitle(), topicId);
+        log.info("Successfully ingested {} RAG note chunks for topic '{}' (ID: {})", chunksToSave.size(),
+                topic.getTitle(), topicId);
         return chunksToSave.size();
     }
 
     /**
-     * Retrieves Top-K most relevant chunks for a query, strictly filtered by topicId.
+     * Retrieves Top-K most relevant chunks for a query, strictly filtered by
+     * topicId.
      * Prevents leakage from any other topic or subject.
      */
     @Transactional
@@ -147,15 +170,17 @@ public class RagVectorStoreService {
     }
 
     /**
-     * Builds formatted context text from retrieved chunks, citing section names and chunk indices.
+     * Builds formatted context text from retrieved chunks, citing section names and
+     * chunk indices.
      */
     public String buildGroundedContext(List<ScoredChunk> scoredChunks) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < scoredChunks.size(); i++) {
             ScoredChunk sc = scoredChunks.get(i);
             RagNoteChunk c = sc.getChunk();
-            sb.append(String.format("--- CONTEXT CHUNK [%d] (Section: %s, ChunkIndex: %d, CosineSimilarity: %.3f) ---\n",
-                    i + 1, c.getSectionName(), c.getChunkIndex(), sc.getSimilarityScore()));
+            sb.append(
+                    String.format("--- CONTEXT CHUNK [%d] (Section: %s, ChunkIndex: %d, CosineSimilarity: %.3f) ---\n",
+                            i + 1, c.getSectionName(), c.getChunkIndex(), sc.getSimilarityScore()));
             sb.append(c.getContent().trim());
             sb.append("\n\n");
         }
@@ -163,14 +188,17 @@ public class RagVectorStoreService {
     }
 
     /**
-     * Retrieves top-k grounded note chunks strictly scoped to the selected technology/subject.
-     * Never mixes unrelated subjects; reports limitation honestly when notes do not exist yet.
+     * Retrieves top-k grounded note chunks strictly scoped to the selected
+     * technology/subject.
+     * Never mixes unrelated subjects; reports limitation honestly when notes do not
+     * exist yet.
      */
     @Transactional(readOnly = true)
     public RagContextResult retrieveGroundedMockInterviewContext(String technology, String query, int k) {
         String tech = technology != null ? technology.trim().toLowerCase(Locale.ROOT) : "core java";
 
-        // Strict subject mapping (1=Core Java, 2=Frontend, 3=React, 4=Advanced Java, 5=MySQL, 6=Problem Solving)
+        // Strict subject mapping (1=Core Java, 2=Frontend, 3=React, 4=Advanced Java,
+        // 5=MySQL, 6=Problem Solving)
         List<Long> targetSubjectIds;
         if (tech.equals("core java")) {
             targetSubjectIds = List.of(1L);
@@ -200,8 +228,7 @@ public class RagVectorStoreService {
                     0,
                     null,
                     "No approved study notes are currently available in the database for " + technology
-                            + ". Questions are generated by Ollama without RAG study-note grounding."
-            );
+                            + ". Questions are generated by Ollama without RAG study-note grounding.");
         }
 
         // Strict sub-technology isolation inside Frontend (subject 2)
@@ -219,8 +246,7 @@ public class RagVectorStoreService {
                         0,
                         null,
                         "No approved study notes matched sub-technology '" + technology
-                                + "'. Questions are generated by Ollama without RAG grounding."
-                );
+                                + "'. Questions are generated by Ollama without RAG grounding.");
             }
         }
 
@@ -245,7 +271,8 @@ public class RagVectorStoreService {
             candidateTopics = shuffled.stream().limit(4).collect(Collectors.toList());
         }
 
-        double[] queryVector = embeddingService.computeEmbedding(query != null && !query.isBlank() ? query : technology);
+        double[] queryVector = embeddingService
+                .computeEmbedding(query != null && !query.isBlank() ? query : technology);
         List<ScoredChunk> scored = new ArrayList<>();
         Set<String> matchedTopicTitles = new LinkedHashSet<>();
 
@@ -279,8 +306,7 @@ public class RagVectorStoreService {
                     false,
                     0,
                     null,
-                    "No approved study notes chunks were found for " + technology + "."
-            );
+                    "No approved study notes chunks were found for " + technology + ".");
         }
 
         scored.sort((a, b) -> Double.compare(b.getSimilarityScore(), a.getSimilarityScore()));
@@ -292,7 +318,8 @@ public class RagVectorStoreService {
     private boolean matchesSubTechnology(String tech, Topic topic) {
         String titleLower = topic.getTitle() != null ? topic.getTitle().toLowerCase(Locale.ROOT) : "";
         String modLower = (topic.getModule() != null && topic.getModule().getTitle() != null)
-                ? topic.getModule().getTitle().toLowerCase(Locale.ROOT) : "";
+                ? topic.getModule().getTitle().toLowerCase(Locale.ROOT)
+                : "";
         if (tech.equals("html")) {
             return titleLower.contains("html") || modLower.contains("html");
         }
@@ -306,9 +333,24 @@ public class RagVectorStoreService {
                     || titleLower.contains("event") || modLower.contains("javascript");
         }
         if (tech.equals("react")) {
+            if (topic.getSubject() != null && Long.valueOf(3L).equals(topic.getSubject().getId())) {
+                return true;
+            }
             return titleLower.contains("react") || titleLower.contains("hook") || titleLower.contains("jsx")
                     || titleLower.contains("state") || titleLower.contains("router") || titleLower.contains("context")
                     || modLower.contains("react");
+        }
+        if (tech.contains("hibernate")) {
+            return titleLower.contains("hibernate") || titleLower.contains("orm") || titleLower.contains("jpa")
+                    || modLower.contains("hibernate") || modLower.contains("orm");
+        }
+        if (tech.contains("spring boot")) {
+            return titleLower.contains("spring boot") || titleLower.contains("spring data")
+                    || titleLower.contains("rest")
+                    || modLower.contains("spring boot") || modLower.contains("rest");
+        }
+        if (tech.contains("spring")) {
+            return titleLower.contains("spring") || modLower.contains("spring");
         }
         return true;
     }
@@ -321,4 +363,3 @@ public class RagVectorStoreService {
         return retrieveGroundedMockInterviewContext(technology, query, k).getContextText();
     }
 }
-

@@ -11,6 +11,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-bs-theme', theme);
     document.body.setAttribute('data-theme', theme);
     localStorage.setItem('interviewpocket_theme', theme);
   }, [theme]);

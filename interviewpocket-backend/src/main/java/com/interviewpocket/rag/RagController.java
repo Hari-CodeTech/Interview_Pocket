@@ -94,8 +94,10 @@ public class RagController {
         Topic topic = topicRepository.findById(topicId)
                 .orElseThrow(() -> new IllegalArgumentException("Topic not found: " + topicId));
 
-        if (topic.getSubject() == null || topic.getSubject().getId() != 2L) {
-            throw new IllegalStateException("RAG Pilot restriction: Generation is strictly allowed only for Frontend topics.");
+        if (topic.getSubject() == null
+                || (topic.getSubject().getId() != 2L && topic.getSubject().getId() != 3L
+                && topic.getSubject().getId() != 4L && topic.getSubject().getId() != 5L)) {
+            throw new IllegalStateException("RAG generation is strictly allowed only for Frontend, React, Advanced Java, and MySQL topics.");
         }
 
         // 1. Retrieve top context chunks
@@ -132,8 +134,10 @@ public class RagController {
         Topic topic = topicRepository.findById(topicId)
                 .orElseThrow(() -> new IllegalArgumentException("Topic not found: " + topicId));
 
-        if (topic.getSubject() == null || topic.getSubject().getId() != 2L) {
-            throw new IllegalStateException("RAG Pilot restriction: Generation is strictly allowed only for Frontend topics.");
+        if (topic.getSubject() == null
+                || (topic.getSubject().getId() != 2L && topic.getSubject().getId() != 3L
+                && topic.getSubject().getId() != 4L && topic.getSubject().getId() != 5L)) {
+            throw new IllegalStateException("RAG generation is strictly allowed only for Frontend, React, Advanced Java, and MySQL topics.");
         }
 
         // 1. Retrieve top context chunks
