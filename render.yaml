@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: interviewpocket-backend
+    runtime: docker
+    rootDir: interviewpocket-backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/mock-interviews/status
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: https://*.vercel.app,http://localhost:3000
+      - key: INTERVIEWPOCKET_EXECUTION_PROVIDER
+        value: wandbox
+      - key: INTERVIEWPOCKET_SANDBOX_DB
+        value: interviewpocket_sandbox
