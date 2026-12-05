@@ -14,7 +14,9 @@ import java.util.*;
 public class MysqlSandboxSchemaService {
 
     private static final Logger log = LoggerFactory.getLogger(MysqlSandboxSchemaService.class);
-    public static final String SANDBOX_DB = "interviewpocket_sandbox";
+
+    @Value("${interviewpocket.sandbox.db-name:interviewpocket_sandbox}")
+    private String sandboxDb = "interviewpocket_sandbox";
 
     @Value("${spring.datasource.url}")
     private String mainDatasourceUrl;
@@ -46,7 +48,9 @@ public class MysqlSandboxSchemaService {
         String serverUrl = buildServerRootUrl();
         try (Connection rootConn = DriverManager.getConnection(serverUrl, username, password);
              Statement st = rootConn.createStatement()) {
-            st.execute("CREATE DATABASE IF NOT EXISTS " + SANDBOX_DB + " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            st.execute("CREATE DATABASE IF NOT EXISTS " + sandboxDb + " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        } catch (SQLException ex) {
+            log.warn("Could not auto-create sandbox database '{}' (may already exist on restricted host): {}", sandboxDb, ex.getMessage());
         }
 
         try (Connection sbConn = openSandboxConnection();
@@ -177,7 +181,7 @@ public class MysqlSandboxSchemaService {
                 """);
 
             initialized = true;
-            log.info("MySQL Query Box sandbox '{}' seeded cleanly (5 tables).", SANDBOX_DB);
+            log.info("MySQL Query Box sandbox '{}' seeded cleanly (5 tables).", sandboxDb);
         }
     }
 
@@ -236,18 +240,31 @@ public class MysqlSandboxSchemaService {
 
     private String buildServerRootUrl() {
         String hostPort = extractHostPort();
-        return "jdbc:mysql://" + hostPort + "/?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8";
+        String query = extractQueryString();
+        return "jdbc:mysql://" + hostPort + "/" + (query.isEmpty() ? "?serverTimezone=UTC&characterEncoding=UTF-8" : "?" + query);
     }
 
     private String buildSandboxUrl() {
         String hostPort = extractHostPort();
-        return "jdbc:mysql://" + hostPort + "/" + SANDBOX_DB
-                + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&allowMultiQueries=false";
+        String query = extractQueryString();
+        String base = "jdbc:mysql://" + hostPort + "/" + sandboxDb;
+        if (query.isEmpty()) {
+            return base + "?serverTimezone=UTC&characterEncoding=UTF-8&allowMultiQueries=false";
+        }
+        if (query.contains("allowMultiQueries=")) {
+            return base + "?" + query.replaceAll("allowMultiQueries=(true|false)", "allowMultiQueries=false");
+        }
+        return base + "?" + query + "&allowMultiQueries=false";
     }
 
     private String extractHostPort() {
         String withoutPrefix = mainDatasourceUrl.replaceFirst("^jdbc:mysql://", "");
         int slashIdx = withoutPrefix.indexOf('/');
         return slashIdx >= 0 ? withoutPrefix.substring(0, slashIdx) : withoutPrefix;
+    }
+
+    private String extractQueryString() {
+        int qIdx = mainDatasourceUrl.indexOf('?');
+        return qIdx >= 0 && qIdx + 1 < mainDatasourceUrl.length() ? mainDatasourceUrl.substring(qIdx + 1) : "";
     }
 }

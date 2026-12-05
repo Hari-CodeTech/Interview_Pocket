@@ -57,3 +57,7 @@ desktop.ini
 logs/
 *.log
 
+# Database Backups (contains user records - never commit)
+backups/
+*.dump.sql
+
