@@ -61,3 +61,6 @@ logs/
 backups/
 *.dump.sql
 
+
+.vercel
+.env*
