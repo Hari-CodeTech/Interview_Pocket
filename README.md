@@ -10,7 +10,7 @@ InterviewPocket is designed with an executive **Premium Navy Blue + Royal Gold**
 
 | Element | Color | HEX | Usage |
 |---|---|---|---|
-| **Primary** | Deep Navy | `#14213D` | Headers, primary buttons, avatars, brand logo |
+| **Primary** | Deep Navy | `#14213D` | Headers, primary buttons, avatars, brand logo | 
 | **Secondary** | Royal Blue | `#1D3557` | Secondary buttons, progress bars, active nav accents |
 | **Accent** | Royal Gold | `#D4A017` | Highlights, important badges, live indicators |
 | **Background (Light)** | Warm White | `#F8F7F2` | Clean, readable workspace background |
