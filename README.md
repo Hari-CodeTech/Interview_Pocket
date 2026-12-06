@@ -18,7 +18,7 @@ InterviewPocket is designed with an executive **Premium Navy Blue + Royal Gold**
 | **Background (Dark)** | Midnight Slate | `#0F172A` | Eye-strain reducing dark mode |
 | **Cards (Dark)** | Charcoal Slate | `#1E293B` | Modern cards in dark theme |
 | **Success** | Forest Green | `#2E8B57` | Passed quizzes, active connections |
-| **Danger** | Soft Red | `#DC5353` | Errors, incorrect answers, recording alerts |
+| **Danger** | Soft Red | `#DC5353` | Errors, incorrect answers, recording alerts | 
 
 ---
 
