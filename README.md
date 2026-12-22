@@ -2,7 +2,7 @@
 > **Your Technical Knowledge. One Place. Always Ready.**
 
 **InterviewPocket** is an enterprise-grade full-stack technical interview preparation platform. It empowers software engineering candidates to master core architecture, deep runtime mechanics, tricky traps, and realistic interview assessments across modern backend and frontend stacks.
- 
+   
 ---
 
 ## 🎨 Visual Identity & Color Theme
