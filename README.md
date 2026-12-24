@@ -7,7 +7,7 @@
   
 ## 🎨 Visual Identity & Color Theme
 InterviewPocket is designed with an executive **Premium Navy Blue + Royal Gold** theme:
-
+ 
 | Element | Color | HEX | Usage |
 |---|---|---|---|
 | **Primary** | Deep Navy | `#14213D` | Headers, primary buttons, avatars, brand logo | 
