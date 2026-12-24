@@ -4,7 +4,7 @@
 **InterviewPocket** is an enterprise-grade full-stack technical interview preparation platform. It empowers software engineering candidates to master core architecture, deep runtime mechanics, tricky traps, and realistic interview assessments across modern backend and frontend stacks.
    
 ---
-
+ 
 ## 🎨 Visual Identity & Color Theme
 InterviewPocket is designed with an executive **Premium Navy Blue + Royal Gold** theme:
 
