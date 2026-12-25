@@ -21,6 +21,7 @@ public class RegisterRequest {
     private String learningLevel;
     private String primaryTechnologies;
     private String preparationGoal;
+    private String verificationToken;
 
     public RegisterRequest() {}
 
@@ -44,4 +45,7 @@ public class RegisterRequest {
 
     public String getPreparationGoal() { return preparationGoal; }
     public void setPreparationGoal(String preparationGoal) { this.preparationGoal = preparationGoal; }
+
+    public String getVerificationToken() { return verificationToken; }
+    public void setVerificationToken(String verificationToken) { this.verificationToken = verificationToken; }
 }

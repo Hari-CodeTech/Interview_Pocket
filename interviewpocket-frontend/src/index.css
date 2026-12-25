@@ -559,3 +559,39 @@ pre,
     white-space: nowrap;
   }
 }
+
+/* Landing Hero Rotating Headline */
+.hero-rotating-headline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 2.5em;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 500ms ease, transform 500ms ease;
+  will-change: opacity, transform;
+}
+
+.hero-rotating-headline.is-fading-out {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+@media (max-width: 640px) {
+  .hero-rotating-headline {
+    min-height: 3.6em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rotating-headline {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .hero-rotating-headline.is-fading-out {
+    opacity: 1;
+    transform: none !important;
+  }
+}

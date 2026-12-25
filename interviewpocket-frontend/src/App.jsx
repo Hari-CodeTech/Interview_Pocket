@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/common/Navbar';
@@ -16,7 +16,6 @@ import SubjectsPage from './pages/SubjectsPage';
 import SubjectDetailPage from './pages/SubjectDetailPage';
 import MySQLQueryBoxPage from './pages/MySQLQueryBoxPage';
 import TopicDetailPage from './pages/TopicDetailPage';
-import GoogleAuthPopupPage from './pages/GoogleAuthPopupPage';
 import MockInterviewConfigPage from './pages/MockInterviewConfigPage';
 import VirtualInterviewRoomPage from './pages/VirtualInterviewRoomPage';
 import MockInterviewReportPage from './pages/MockInterviewReportPage';
@@ -60,17 +59,6 @@ class ErrorBoundary extends React.Component {
 }
 
 function AppContent() {
-  const location = useLocation();
-  const isPopup = location.pathname === '/google-auth-popup';
-
-  if (isPopup) {
-    return (
-      <Routes>
-        <Route path="/google-auth-popup" element={<GoogleAuthPopupPage />} />
-      </Routes>
-    );
-  }
-
   return (
     <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-main)' }}>
       <Navbar />
@@ -80,6 +68,7 @@ function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signin" element={<Navigate to="/login" replace />} />
+          <Route path="/google-auth-popup" element={<Navigate to="/login" replace />} />
           <Route path="/register" element={<RegisterPage />} />
                 
                 {/* Protected Routes */}

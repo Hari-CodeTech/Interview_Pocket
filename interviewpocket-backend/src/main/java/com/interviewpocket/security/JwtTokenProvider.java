@@ -50,6 +50,85 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    public String generateGoogleSetupToken(String email, String name, String googleId, String picture) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + 10 * 60 * 1000L);
+
+        return Jwts.builder()
+                .subject(email)
+                .claim("purpose", "google_setup")
+                .claim("name", name != null ? name : "")
+                .claim("googleId", googleId != null ? googleId : "")
+                .claim("picture", picture != null ? picture : "")
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public Claims parseGoogleSetupToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        if (!"google_setup".equals(claims.get("purpose", String.class))) {
+            throw new IllegalArgumentException("Invalid Google setup token.");
+        }
+        return claims;
+    }
+
+    public String generateEmailVerificationToken(String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + 15 * 60 * 1000L);
+
+        return Jwts.builder()
+                .subject(email.trim().toLowerCase())
+                .claim("purpose", "email_register")
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public String parseEmailVerificationToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        if (!"email_register".equals(claims.get("purpose", String.class))) {
+            throw new IllegalArgumentException("Invalid email verification token.");
+        }
+        return claims.getSubject();
+    }
+
+    public String generateLoginTwoStepToken(String username, String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + 10 * 60 * 1000L);
+
+        return Jwts.builder()
+                .subject(username)
+                .claim("purpose", "login_2fa")
+                .claim("email", email)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public Claims parseLoginTwoStepToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        if (!"login_2fa".equals(claims.get("purpose", String.class))) {
+            throw new IllegalArgumentException("Invalid two-step login token.");
+        }
+        return claims;
+    }
+
     public String getUsernameFromJwt(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(getSigningKey())
@@ -62,8 +141,11 @@ public class JwtTokenProvider {
 
     public boolean validateToken(String authToken) {
         try {
-            Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(authToken);
-            return true;
+            Claims claims = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(authToken).getPayload();
+            String purpose = claims.get("purpose", String.class);
+            return !"google_setup".equals(purpose)
+                    && !"email_register".equals(purpose)
+                    && !"login_2fa".equals(purpose);
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

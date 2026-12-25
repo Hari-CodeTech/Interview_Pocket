@@ -7,6 +7,7 @@ public class GoogleAuthRequest {
     private String googleId;
     private String picture;
     private String idToken;
+    private String setupToken;
     private String password;
 
     public GoogleAuthRequest() {}
@@ -65,5 +66,13 @@ public class GoogleAuthRequest {
 
     public void setIdToken(String idToken) {
         this.idToken = idToken;
+    }
+
+    public String getSetupToken() {
+        return setupToken;
+    }
+
+    public void setSetupToken(String setupToken) {
+        this.setupToken = setupToken;
     }
 }

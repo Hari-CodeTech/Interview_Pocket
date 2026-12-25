@@ -22,3 +22,19 @@ services:
         value: wandbox
       - key: INTERVIEWPOCKET_SANDBOX_DB
         value: interviewpocket_sandbox
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: REQUIRE_EMAIL_OTP
+        value: "true"
+      - key: REQUIRE_LOGIN_TWO_STEP
+        value: "true"

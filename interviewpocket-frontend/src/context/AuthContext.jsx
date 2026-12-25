@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loginApi, registerApi, googleAuthApi, getMeApi } from '../services/authService';
+import { loginApi, registerApi, googleAuthApi, verifyLoginOtpApi, getMeApi } from '../services/authService';
 
 const AuthContext = createContext();
 
@@ -48,8 +48,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = async (credentials) => {
-    const data = await loginApi(credentials);
+  const applyAuthSession = (data, rememberMe = true) => {
     const jwtToken = data.token;
     const userData = {
       id: data.id,
@@ -58,7 +57,7 @@ export function AuthProvider({ children }) {
       role: data.role || (data.roles && data.roles[0]) || 'ROLE_USER'
     };
 
-    if (credentials.rememberMe !== false) {
+    if (rememberMe !== false) {
       localStorage.setItem('interviewpocket_token', jwtToken);
     } else {
       sessionStorage.setItem('interviewpocket_token', jwtToken);
@@ -68,6 +67,19 @@ export function AuthProvider({ children }) {
     setToken(jwtToken);
     setUser(userData);
     return data;
+  };
+
+  const login = async (credentials) => {
+    const data = await loginApi(credentials);
+    if (data?.requiresTwoStep) {
+      return data;
+    }
+    return applyAuthSession(data, credentials.rememberMe);
+  };
+
+  const completeTwoStepLogin = async ({ twoStepToken, otp, rememberMe = true }) => {
+    const data = await verifyLoginOtpApi({ twoStepToken, otp });
+    return applyAuthSession(data, rememberMe);
   };
 
   const register = async (signUpData) => {
@@ -128,6 +140,7 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         isAdmin,
         login,
+        completeTwoStepLogin,
         register,
         loginWithGoogle,
         logout

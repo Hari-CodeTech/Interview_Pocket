@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ModuleBrandLogo from '../components/common/ModuleBrandLogo';
@@ -8,6 +8,15 @@ import {
   Code2,
   CheckCircle2
 } from 'lucide-react';
+
+const ROTATE_INTERVAL_MS = 5000;
+const TRANSITION_DURATION_MS = 500;
+const HERO_HEADLINES = [
+  'Structured Technical Interview Preparation',
+  'ALL IN ONE Interview Guide',
+  'AI Interview Platform',
+  'Interview 2.0 - Astra to Become an Innovative'
+];
 
 const SUBJECT_TRACKS = [
   {
@@ -89,6 +98,44 @@ const WORKFLOW_STEPS = [
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
+  const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const heroHeadingRef = useRef(null);
+
+  useEffect(() => {
+    if (!heroHeadingRef.current) return undefined;
+
+    let swapTimeoutId = null;
+    const prefersReducedMotion = () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const intervalId = window.setInterval(() => {
+      if (!heroHeadingRef.current) return;
+
+      if (prefersReducedMotion()) {
+        setHeadlineIndex((prev) => (prev + 1) % HERO_HEADLINES.length);
+        return;
+      }
+
+      setIsFadingOut(true);
+      if (swapTimeoutId) {
+        window.clearTimeout(swapTimeoutId);
+      }
+      swapTimeoutId = window.setTimeout(() => {
+        setHeadlineIndex((prev) => (prev + 1) % HERO_HEADLINES.length);
+        setIsFadingOut(false);
+      }, TRANSITION_DURATION_MS);
+    }, ROTATE_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+      if (swapTimeoutId) {
+        window.clearTimeout(swapTimeoutId);
+      }
+    };
+  }, []);
 
   return (
     <div style={{ backgroundColor: 'var(--bg-main)' }}>
@@ -119,7 +166,8 @@ export default function HomePage() {
         <div className="container py-4 py-lg-5" style={{ maxWidth: '960px' }}>
           <div className="text-center">
             <h1
-              className="fw-bold mb-3"
+              ref={heroHeadingRef}
+              className={`fw-bold mb-3 hero-rotating-headline${isFadingOut ? ' is-fading-out' : ''}`}
               style={{
                 color: 'var(--text-primary)',
                 fontSize: 'clamp(2rem, 4vw, 3rem)',
@@ -127,7 +175,7 @@ export default function HomePage() {
                 lineHeight: 1.2
               }}
             >
-              Structured Technical Interview Preparation
+              {HERO_HEADLINES[headlineIndex]}
             </h1>
             <p
               className="text-secondary mx-auto mb-4"
